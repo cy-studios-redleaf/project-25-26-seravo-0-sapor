@@ -97,6 +97,8 @@ It belongs to the network, and to a novel that has been growing beside it for 20
 | Imagine what comes next | [Future integrations](docs/future-integrations.md), [the novel](docs/novel-and-seravo.md) |
 | Help, or check the rules | [Contributing](CONTRIBUTING.md), [what is public and what is withheld](docs/about-this-repository.md), [private and public notes](docs/private-public-docs.md) |
 
+**Related projects:** [RJ45 client link](https://github.com/cy-studios-redleaf/rj45-client-link) joins two computers with one cable and finds the fault when it fails. [Flipper fleet kit](https://github.com/cy-studios-redleaf/flipper-fleet-kit) reaches a machine by its serial port when the network is gone.
+
 Ideas, questions and pictures of your own fleet are welcome in [Issues](https://github.com/cy-studios-redleaf/project-25-26-seravo-0-sapor/issues). Leave real names and addresses out.
 
 Free to use, change and share under the [MIT licence](LICENSE).

@@ -1,6 +1,6 @@
 # Future integrations
 
-Most of this page is **planned or at idea stage**. Three parts already run in the private deployment: spoken questions, the [two-way command bridge](command-bridge.md), and Home Assistant itself, which is not yet linked to the AI. Each entry says what it is for, how it would fit the existing design, and what is still open. Exact devices, products, addresses and configurations are `[REDACTED]` or not yet chosen.
+Most of this page is **planned or at idea stage**. Four parts already run in the private deployment: spoken questions, some [live data by voice](jenny.md#who-is-using-the-internet), the [two-way command bridge](command-bridge.md), and Home Assistant. Jenny can ask Home Assistant to [reload its link](jenny.md#the-one-thing-she-can-do) to a device, and nothing more yet. Each entry says what it is for, how it would fit the existing design, and what is still open. Exact devices, products, addresses and configurations are `[REDACTED]` or not yet chosen.
 
 ## Rules every future integration follows
 
@@ -30,7 +30,7 @@ No verified controller connector was found. Do not infer a product, API or opera
 - **What.** Ask out loud, "Who is using the internet right now?", and get an answer checked at that moment instead of one from the notes.
 - **How.** Jenny would pass the request to Seravo-0, which checks it against a fixed list of read-only questions, collects the data and hands it back to be spoken. She never contacts the machines with commands of its own, and a request outside the list is refused.
 - **Confirming first.** Jenny repeats the request and says how long it should take before the answer arrives. This part is running today.
-- **Today.** [Jenny](jenny.md) can already read live fleet and network summaries for a fixed set of questions. The vetted request through Seravo-0 is not built.
+- **Today.** [Jenny](jenny.md) answers a fixed set of live questions, including who is using the network, how a device is connected and how the satellite link is doing. The vetted request through Seravo-0 is not built.
 
 | Question | What a test showed on 25 December 2026 |
 |---|---|
@@ -44,17 +44,17 @@ No verified controller connector was found. Do not infer a product, API or opera
 | About | Measurements |
 |---|---|
 | What a device is | Maker, model, hardware version, serial number, firmware and its date. **Working today** for network equipment, and partly for the Linux computers |
-| How a device is connected | Cable or Wi-Fi, which access point or switch port, network name, channel, network segment, how long it has been connected |
-| Wi-Fi quality | Signal strength, noise, link speed each way, power saving |
-| Speed and use | Current download and upload, totals since it connected |
-| Delay | Response time to the device, to the router and to the internet |
-| The satellite link | Speed, delay, lost packets, obstructions, faults, power use |
+| How a device is connected **(working today)** | Cable or Wi-Fi, which access point or switch port, network name, channel, network segment, how long it has been connected |
+| Wi-Fi quality **(signal and link speed today)** | Signal strength, noise, link speed each way, power saving |
+| Speed and use **(working today)** | Current download and upload, totals since it connected |
+| Delay **(to the device today)** | Response time to the device, to the router and to the internet |
+| The satellite link **(working today, except power)** | Speed, delay, lost packets, obstructions, faults, power use |
 | The project's own computers | Load, temperature, memory, disk space, services, busiest programs |
 | Reliability | Drops, last seen, restarts, repeated alerts |
 
 Link speed is what the connection could carry, not what is being used, so Jenny should say which one she means.
 
-- **Before it is built.** Decide who may ask about whose device, and how long answers are kept. The default would be totals by machine, with app detail only for the project's own computers.
+- **Still to decide.** Who may ask about whose device. Today anyone in the room can ask. The default would be totals by machine, with app detail only for the project's own computers.
 
 ## Voice and voice-to-text
 

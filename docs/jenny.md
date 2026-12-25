@@ -1,6 +1,6 @@
 # Jenny, the voice of the fleet
 
-**Jenny** is how you talk to the system. You ask out loud, and she answers out loud. She runs entirely on machines in the house, and she only looks: she cannot change a setting, restart a machine or approve anything.
+**Jenny** is how you talk to the system. You ask out loud, and she answers out loud. She runs entirely on machines in the house. She looks things up, and she can do **one** thing: [reconnect a household device](#the-one-thing-she-can-do), after you say yes. She cannot change a setting, restart a machine or approve anything.
 
 Her name comes from her voice, "Jenny", a free British English voice for the [Piper](https://github.com/OHF-Voice/piper1-gpl) speech program. [Seravo-0](seravo-0.md) watches the network. Jenny is the one who speaks for it.
 
@@ -33,6 +33,38 @@ An early test showed a weakness. Asked for the model of the network switch, she 
 
 For the project's Linux computers she gives the model and BIOS version. Their serial numbers need administrator rights, which she does not have. She cannot yet read the Windows machines this way.
 
+## Who is using the internet?
+
+She measures these when you ask. The language model is not involved.
+
+| Ask | You hear |
+|---|---|
+| "Who is hogging the bandwidth?" | The three busiest devices right now, and the largest total |
+| "How is the TV connected?" | Cable or Wi-Fi, which access point, the channel, the signal, and for how long |
+| "What is the latency of the thermostat?" | How long it takes to answer, if it does |
+| "What's the TV's download rate?" | What it is using now, and what its link could carry |
+| "How is Starlink?" | Delay, loss, blocked sky, faults and the last speed test |
+| "How has Starlink been today?" | The same, plus the last 15 minutes and the last six speed tests |
+
+The numbers count traffic inside the house as well as the internet. She sees devices, not apps, and she says so.
+
+## The one thing she can do
+
+![You ask, Jenny finds the device and asks first, and two routes can reconnect it](diagrams/reconnect.svg)
+
+Say "Reconnect the TV". She finds it, tells you how it is connected now, and asks "Shall I go ahead?". Only a clear "yes" starts it.
+
+| Route | What it does | Good for |
+|---|---|---|
+| **The network controller** | Drops the device's Wi-Fi so that it joins again, in about 20 seconds | Any Wi-Fi device in the house |
+| **Home Assistant** | Reloads its own link to the device, and to others on the same service | Lights and speakers it can no longer reach |
+
+**She checks the result.** If the device ignores the first request, the orchestrator sends it once more. If it does not come back in time, she says that she has not seen it.
+
+**She cannot reconnect** something that is switched off or already gone from the network. Some things are never offered: computers, servers, network equipment and cameras. There is a two-minute wait before the same device can be done again, and a limit of ten an hour.
+
+In its first test, on 25 December 2026, the Home Assistant route brought back seven lights that it had lost.
+
 ## How long she takes
 
 Measured over 60 real turns in December 2026, from the end of your question to the end of her answer:
@@ -49,6 +81,8 @@ Her estimate comes from her own recent turns: three out of four finished within 
 | Ask about | Where the answer comes from |
 |---|---|
 | Equipment: model, serial number, firmware, address, status | Live, exact |
+| Who is using the network, how a device is connected, its signal, delay and speed | Live, measured when you ask |
+| The satellite link, now and recently | Live, from the dish |
 | The fleet: who is online, load, temperature, services | Live |
 | The network: devices, access points, number of clients, internet links | Live |
 | Recent alerts, containers, smart-device segments, the local models | Live |
@@ -59,15 +93,16 @@ If the Windows hub's model is down, a small backup model answers general questio
 
 ## What keeps her safe
 
-- **Read only.** Requests to restart, lock or shut something down are refused.
-- **Known devices only.** Each microphone device proves who it is before it connects, and each kind of live question must be allowed for that device.
+- **One action, and only after "yes".** Requests to restart, lock or shut something down are refused. The language model cannot start the action: fixed code matches your words.
+- **Known devices only.** Each microphone device proves who it is before it connects. Reconnecting must also be switched on for that device. She does not recognise voices, so anyone in the room can ask.
 - **Notes are information.** Nothing written in a note or an alert can give her an order.
 - **She can be wrong.** The model may misread a note or invent a reason. A live check says where its answer came from and when.
 
 ## What comes next
 
 - **Two names.** Today she wakes to "Hey Jarvis", because that is the ready-made phrase in the listening program. The plan is for her to answer to **"Jenny"** or **"Seravo"**, whichever you say. Each name needs its own trained listening model, tested against ordinary conversation so she does not wake by accident.
-- **More live questions.** Which device is using the internet, how fast it is, and how it is connected. [Asking for live data](future-integrations.md#asking-for-live-data) lists them.
+- **More live questions,** such as the busiest program on one of the project's computers. [Asking for live data](future-integrations.md#asking-for-live-data) lists what is left.
+- **More home actions,** such as turning a light on, each with its own rule about when to ask first.
 - **Home Assistant.** Questions about the house first, then a short list of approved actions.
 - **More places to talk.** A page for the phone and tablet exists but has not been confirmed in daily use.
 - **Spoken requests that change something.** Not built. Any such request would need approval on a trusted device, never by voice alone.

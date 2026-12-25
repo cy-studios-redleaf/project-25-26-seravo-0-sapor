@@ -11,6 +11,8 @@
 | Review queue | Running | Repeats are grouped: an old queue of 976 items became 95. |
 | Local knowledge | Running | The hub model passed all 14 questions in a small test set. |
 | Equipment facts by voice | Running | Model, serial and firmware checked against the live records in a rehearsal on the hub. The spoken "Which one?" reply is not yet confirmed by ear. |
+| Network use, connections and satellite link by voice | Running | Seven questions rehearsed on the hub against live data. Not yet confirmed by ear. |
+| Reconnecting a device by voice | Running | Both routes rehearsed on real devices: a Wi-Fi floodlight left and returned, and a home-automation link came back. The television itself has not been reconnected this way yet. |
 | Spoken questions ([Jenny](jenny.md)) | Running | Confirmed by the owner. She now repeats the question and gives a time; this was tested on the hub, not yet confirmed by ear. She can still invent reasons that are not in its notes. |
 | Seravo-0/2 sharing the work | Running | Completed 849 of 1,095 read-only checks in 30 days. Spoken questions do not yet go ahead of long jobs. |
 | Backup voice model | Running | One test question was answered in about 13 seconds. It has no access to fleet records. |
