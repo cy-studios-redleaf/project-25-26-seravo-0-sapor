@@ -43,6 +43,7 @@ No verified controller connector was found. Do not infer a product, API or opera
 
 | About | Measurements |
 |---|---|
+| What a device is | Maker, model, hardware version, serial number, firmware and its date. **Working today** for network equipment, and partly for the Linux computers |
 | How a device is connected | Cable or Wi-Fi, which access point or switch port, network name, channel, network segment, how long it has been connected |
 | Wi-Fi quality | Signal strength, noise, link speed each way, power saving |
 | Speed and use | Current download and upload, totals since it connected |

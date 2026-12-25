@@ -18,6 +18,7 @@ Each picture lives on the page that explains it, so nothing is shown twice. This
 | Phone commands and the review page | [Command bridge](command-bridge.md) |
 | Small repairs, then a person | [Monitoring and protection](monitoring-and-protection.md#self-healing-and-optimisation) |
 | What an approval looks like on the phone | [Alerts](ntfy-alerts.md#what-an-approval-looks-like) |
+| Jenny asks "Which one?" | [Jenny](jenny.md) |
 | One question to Jenny | [Jenny](jenny.md) |
 | Which model answers | [AI team](ai-team.md) |
 | Several small models sharing the work | [AI swarm](ai-swarm.md) |

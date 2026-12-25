@@ -10,6 +10,7 @@
 | Review page (Approve, Deny, Dismiss) | Running | Real presses from a desktop browser and the phone were recorded. The tablet is not yet verified. |
 | Review queue | Running | Repeats are grouped: an old queue of 976 items became 95. |
 | Local knowledge | Running | The hub model passed all 14 questions in a small test set. |
+| Equipment facts by voice | Running | Model, serial and firmware checked against the live records in a rehearsal on the hub. The spoken "Which one?" reply is not yet confirmed by ear. |
 | Spoken questions ([Jenny](jenny.md)) | Running | Confirmed by the owner. She now repeats the question and gives a time; this was tested on the hub, not yet confirmed by ear. She can still invent reasons that are not in its notes. |
 | Seravo-0/2 sharing the work | Running | Completed 849 of 1,095 read-only checks in 30 days. Spoken questions do not yet go ahead of long jobs. |
 | Backup voice model | Running | One test question was answered in about 13 seconds. It has no access to fleet records. |

@@ -16,7 +16,9 @@ For each change, follow the root [repository maintenance conditions](../CONTRIBU
 6. **Only your own machines.** Never point this at hardware you do not administer.
 7. **Keep a rollback.** Before an edit, copy the file (`cp file file.bak`) or commit it.
 8. **Adopt deliberately.** Follow the [safe adopter workflow](README.md#safe-adopter-workflow), not an assistant-generated SSH/install command. Keep host trust, deploy approval, timer activation and evidence review separate. Never give an assistant private keys or ask it to bypass an unknown host key.
-9. **Re-scan every publish.** Prior approval is never enough. Re-run staged/public privacy checks and fix leaks before any public update.
+9. **Exact facts come from records.** Models, serial numbers, firmware and addresses must be read from the device, its controller or your workbook. Tell the AI not to guess them, and to say when it cannot read them.
+10. **"Which one?" comes first.** If a request fits more than one machine, the AI must list them and wait for your choice.
+11. **Re-scan every publish.** Prior approval is never enough. Re-run staged/public privacy checks and fix leaks before any public update.
 
 ## Adoption review prompt
 

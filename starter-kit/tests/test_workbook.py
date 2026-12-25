@@ -22,7 +22,7 @@ GOOD = {"Name": "kitchen-laptop", "What it is": "Kitchen laptop", "System": "Lin
         "Hardware address (MAC)": "00:11:22:33:44:55", "Mesh name": "secret-host", "Fixed address": "192.0.2.9",
         "Check port": "22", "May be woken": "no", "Notes": "Ask kitchen-laptop at 192.0.2.77"}
 BIG = {"Name": "big-desktop", "What it is": "Office desktop", "Main role": "Hub", "Second role": "Local AI", "Third role": "hub",
-       "More roles": "Media, my own role; Voice assistant", "AI model": "llama3.2:3b", "Memory (GB)": "128", "Graphics card": "24 GB"}
+       "More roles": "Media, my own role; Voice assistant", "AI model": "llama3.2:3b", "Model": "Tower 9", "Serial number": "SERIAL-55555", "Memory (GB)": "128", "Graphics card": "24 GB"}
 
 
 def fill(path, machines, settings=()):

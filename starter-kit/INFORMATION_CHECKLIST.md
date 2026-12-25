@@ -13,6 +13,7 @@ Example: "Tell my phone when a machine on my home network goes offline, and send
 |---|---|---|
 | Name you choose | `edge-scout-1` | Alerts and state |
 | Role | "Edge scout", "Windows hub", "AI box" | Reports, so they read by function |
+| Model, serial number and firmware version | From the label, the BIOS or the controller | Exact answers later. Keep serial numbers private |
 | Operating system | Pop!_OS, Debian, Windows 11, Android | Which probe and agent to use |
 | Always on, sleeps, or moves? | "sleeps", "moves" | Whether it may be woken, and how loud its alerts are |
 | MAC address | `xx:xx:xx:xx:xx:xx` (non-operational) | Identity-first lookup |

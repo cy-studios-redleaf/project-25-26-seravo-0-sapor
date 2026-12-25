@@ -73,7 +73,7 @@ COLUMNS = [
     ("AI model", 22, "Ollama name, if it runs one"), ("Memory (GB)", 13, "For the brief"), ("Graphics card", 20, "For the brief"),
     ("Hardware address (MAC)", 24, "Best way to find it"), ("Mesh name", 18, "If you use Tailscale"),
     ("Fixed address", 18, "Last resort"), ("Check port", 12, "22 SSH, 3389 Windows"),
-    ("May be woken", 14, "yes or no"), ("Notes", 34, "For the brief"),
+    ("May be woken", 14, "yes or no"), ("Model", 22, "Exact, from the label or settings"), ("Serial number", 20, "Stays on this computer"), ("Firmware", 18, "BIOS or firmware version"), ("Notes", 34, "For the brief"),
 ]
 HELP = [
     "Your fleet, in one workbook", "",
@@ -364,7 +364,7 @@ def masked(text, private):
 
 
 def brief(settings, machines):
-    secret = ("Name", "Hardware address (MAC)", "Mesh name", "Fixed address")
+    secret = ("Name", "Hardware address (MAC)", "Mesh name", "Fixed address", "Serial number")
     private = {m[key] for m in machines for key in secret if len(m[key]) > 2}
     private |= {settings.get(key, "") for key in ("Network name", "ntfy topic", "Wake broadcast address")} - {"", "generate", "home"}
     rows = []
@@ -372,7 +372,7 @@ def brief(settings, machines):
         known = [label for label, key in (("hardware address", secret[1]), ("mesh name", secret[2]), ("fixed address", secret[3])) if m[key]]
         rows.append(f"| machine-{n} | " + " | ".join(masked(v, private) or "not given" for v in (
             m["What it is"], ", ".join(roles_of(m)), m["System"], m["Habit"], m["AI model"], m["Memory (GB)"], m["Graphics card"],
-            "none" if is_hub(m) else m["Check port"] or "22", m["May be woken"] or "no", ", ".join(known), m["Notes"])) + " |")
+            "none" if is_hub(m) else m["Check port"] or "22", m["May be woken"] or "no", ", ".join(known), m["Model"], m["Firmware"], m["Notes"])) + " |")
     get = lambda key: masked(settings.get(key, ""), private) or "not given"  # noqa: E731
     return f"""# Help me set up my fleet monitor
 
@@ -382,8 +382,8 @@ through ntfy only when something changes. It uses no AI itself and needs no extr
 **My goal:** {get("My goal")}
 **Never touch:** {get("Never touch")}
 
-| Label | What it is | Roles | System | Habit | AI model | Memory (GB) | Graphics card | Check port | May be woken | Can be found by | Notes |
-|---|---|---|---|---|---|---|---|---|---|---|---|
+| Label | What it is | Roles | System | Habit | AI model | Memory (GB) | Graphics card | Check port | May be woken | Can be found by | Model | Firmware | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 {chr(10).join(rows)}
 
 One machine can have several roles. The one with the role Hub does the checking, so it is not checked itself.
@@ -403,7 +403,9 @@ One machine can have several roles. The one with the role Hub does the checking,
 
 - Do not ask for real names, addresses, hardware addresses, passwords or my ntfy topic. I left them out on purpose.
 - Do not suggest turning on automatic waking or repairs until I have read a practice run.
-- Say so when you are not sure.
+- Say so when you are not sure. Take models, serial numbers and firmware versions only from this table or from
+  something I paste. Never guess them. Serial numbers are left out on purpose.
+- If something I ask could mean more than one machine, list them and ask me which one before you answer.
 """
 
 

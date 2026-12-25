@@ -11,3 +11,6 @@
 7. **Self-healing, with limits.** Clients are meant to update themselves and restart their own tunnels, but not to change policy on their own.
 8. **Lasting memory.** Long-term logs are added to, not edited. Write-once storage is a goal, not yet enforced.
 9. **Roles, not names.** Every client has a role. Hardware can change without the design changing.
+10. **Read facts, do not recall them.** Model, serial number, firmware, address and status come from the live record. An AI may explain them but never supply them from memory.
+11. **Ask which one.** When a request fits several devices, the system lists them and waits for a choice.
+12. **Confirm and give a time.** Before work that takes more than a moment, it says what it understood and how long it should take.
