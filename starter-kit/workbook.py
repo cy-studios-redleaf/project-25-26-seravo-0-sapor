@@ -55,7 +55,7 @@ HUB = "Hub"
 ROLES = [
     (HUB, "Checks the others and sends the alerts. Exactly one machine, Linux, always on.", "Included in this kit"),
     ("Everyday computer", "Someone uses it. It may sleep or travel.", "The kit can check it"),
-    ("Local AI", "Runs a language model. Wants a graphics card or plenty of memory.", "You add this, for example with Ollama"),
+    ("Local AI", "Runs a language model. Wants a graphics card or plenty of memory. Several can share the work.", "You add Ollama; swarm.py shares the work"),
     ("Voice assistant", "Listens and answers. Best near the Local AI.", "You add this"),
     ("Backup and archive", "Keeps copies. Best not to share a disk with anything it protects.", "You add this"),
     ("File server", "Shares files with the house.", "You add this"),
@@ -70,7 +70,7 @@ COLUMNS = [
     ("Name", 18, "Short, lower case: big-desktop"), ("What it is", 24, "Desktop in the office"),
     ("Main role", 20, "Pick, or type your own"), ("Second role", 20, "If it has one"), ("Third role", 20, "If it has one"),
     ("More roles", 24, "Any others, with commas"), ("System", 14, "Linux, Windows, ..."), ("Habit", 13, "Pick one"),
-    ("Memory (GB)", 13, "For the brief"), ("Graphics card", 20, "For the brief"),
+    ("AI model", 22, "Ollama name, if it runs one"), ("Memory (GB)", 13, "For the brief"), ("Graphics card", 20, "For the brief"),
     ("Hardware address (MAC)", 24, "Best way to find it"), ("Mesh name", 18, "If you use Tailscale"),
     ("Fixed address", 18, "Last resort"), ("Check port", 12, "22 SSH, 3389 Windows"),
     ("May be woken", 14, "yes or no"), ("Notes", 34, "For the brief"),
@@ -80,6 +80,7 @@ HELP = [
     "1.  Save a copy as my-fleet.xlsx. That name is ignored by Git, so it cannot be published by accident.",
     "2.  Fill in the Settings sheet.",
     "3.  Fill in the Machines sheet, one row for each machine. One machine can have several roles: a single strong computer can do almost everything.",
+    "     If a machine runs a local AI model, write its Ollama name under AI model. Two or more can share the work.",
     "     Give one machine the role Hub. Every other machine needs at least one of: hardware address, mesh name, fixed address.",
     "4.  In the starter-kit folder, run:   python3 workbook.py build my-fleet.xlsx",
     "5.  Then try it, without sending anything:   python3 src/fleet_poll.py --manifest config/fleet_manifest.json", "",
@@ -313,13 +314,34 @@ def convert(settings, machines):
     return manifest, f"NTFY_TOPIC={topic}\nNTFY_SERVER={server}\nSITE_NAME={site}\n"
 
 
+def swarm_of(machines):
+    """The machines with an AI model, for swarm.py. The hub talks to its own model directly."""
+    members, problems = [], []
+    for m in machines:
+        if not m["AI model"]:
+            continue
+        address = "127.0.0.1" if is_hub(m) else m["Mesh name"] or m["Fixed address"]
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,100}", m["AI model"]) or re.search(r"[:-]cloud$", m["AI model"], re.I):
+            problems.append(f"Machines row {m['row']}: the AI model should be the name of a model on that machine, as 'ollama list' shows it")
+        elif not address:
+            problems.append(f"Machines row {m['row']}: a machine with an AI model needs a mesh name or a fixed address")
+        members.append({"name": m["Name"].lower(), "address": address, "model": m["AI model"]})
+    if problems:
+        raise Problem("please fix these and run it again:\n  - " + "\n  - ".join(problems))
+    return members
+
+
 def build(path, out, replace=False):
-    manifest, env = convert(*load(path))
+    settings, machines = load(path)
+    manifest, env = convert(settings, machines)
+    members = swarm_of(machines)
     files = {"fleet.env": env.encode(), "fleet_manifest.json": fleetctl.encoded(manifest)}
     try:
         fleetctl.validate_runtime(out, fleetctl.settings({}), supplied=files)   # the same gate a real install uses
     except (fleetctl.Refusal, ValueError) as exc:
         raise Problem(f"the kit refused these settings: {exc}") from exc
+    if members:
+        files["swarm.json"] = fleetctl.encoded({"members": members})
     existing = [name for name in files if (out / name).exists()]
     if existing and not replace:
         raise Problem(", ".join(existing) + " already exists. Add --replace to overwrite it")
@@ -349,7 +371,7 @@ def brief(settings, machines):
     for n, m in enumerate(machines, 1):
         known = [label for label, key in (("hardware address", secret[1]), ("mesh name", secret[2]), ("fixed address", secret[3])) if m[key]]
         rows.append(f"| machine-{n} | " + " | ".join(masked(v, private) or "not given" for v in (
-            m["What it is"], ", ".join(roles_of(m)), m["System"], m["Habit"], m["Memory (GB)"], m["Graphics card"],
+            m["What it is"], ", ".join(roles_of(m)), m["System"], m["Habit"], m["AI model"], m["Memory (GB)"], m["Graphics card"],
             "none" if is_hub(m) else m["Check port"] or "22", m["May be woken"] or "no", ", ".join(known), m["Notes"])) + " |")
     get = lambda key: masked(settings.get(key, ""), private) or "not given"  # noqa: E731
     return f"""# Help me set up my fleet monitor
@@ -360,8 +382,8 @@ through ntfy only when something changes. It uses no AI itself and needs no extr
 **My goal:** {get("My goal")}
 **Never touch:** {get("Never touch")}
 
-| Label | What it is | Roles | System | Habit | Memory (GB) | Graphics card | Check port | May be woken | Can be found by | Notes |
-|---|---|---|---|---|---|---|---|---|---|---|
+| Label | What it is | Roles | System | Habit | AI model | Memory (GB) | Graphics card | Check port | May be woken | Can be found by | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 {chr(10).join(rows)}
 
 One machine can have several roles. The one with the role Hub does the checking, so it is not checked itself.
@@ -372,7 +394,8 @@ One machine can have several roles. The one with the role Hub does the checking,
 2. Suggest the right check port for each machine, and which ones should not raise an alert when they sleep or travel.
 3. Look at how the roles are shared out. Say which machine is doing too much, which could take on more,
    and which roles should not sit together, such as a backup on the machine it protects. Work with what I have
-   before you suggest buying anything.
+   before you suggest buying anything. If more than one machine can run a model, say which should read long
+   text, which should take short jobs, and which should check the other.
 4. Give every change as "machine label, column, new value", so I can type it into my workbook.
 5. Then give me a short test plan, using one machine I can safely switch off.
 
@@ -494,6 +517,8 @@ def main(argv=None):
             manifest, sends = build(args.workbook, args.out.absolute(), args.replace)
             print(f"Ready: {len(manifest['nodes'])} machine(s) to watch, written to {args.out}")
             print("Alerts: " + ("your topic is in fleet.env. Subscribe to it in the ntfy app." if sends else "practice mode, because no ntfy topic is set."))
+            if (args.out / "swarm.json").exists():
+                print("Your AI models are listed too. Measure them with:  python3 swarm.py check")
             print("Try it, sending nothing:  python3 src/fleet_poll.py --manifest config/fleet_manifest.json")
     except (Problem, OSError, subprocess.SubprocessError) as exc:
         print(f"workbook: {exc}", file=sys.stderr)

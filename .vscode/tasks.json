@@ -8,6 +8,8 @@
     { "label": "Fleet: watch the demo", "type": "process", "command": "python3", "args": ["demo.py"], "options": { "cwd": "${workspaceFolder}/starter-kit" }, "problemMatcher": [] },
     { "label": "Fleet: build settings from my workbook", "type": "process", "command": "python3", "args": ["workbook.py", "build", "${input:workbook}"], "options": { "cwd": "${workspaceFolder}/starter-kit" }, "problemMatcher": [] },
     { "label": "Fleet: open my brief in VS Code chat", "type": "process", "command": "python3", "args": ["workbook.py", "send", "${input:workbook}", "--to", "vscode"], "options": { "cwd": "${workspaceFolder}/starter-kit" }, "problemMatcher": [] },
+    { "label": "Fleet: see models share the work (demo)", "type": "process", "command": "python3", "args": ["swarm.py", "demo"], "options": { "cwd": "${workspaceFolder}/starter-kit" }, "problemMatcher": [] },
+    { "label": "Fleet: measure my AI models", "type": "process", "command": "python3", "args": ["swarm.py", "check"], "options": { "cwd": "${workspaceFolder}/starter-kit" }, "problemMatcher": [] },
     { "label": "Fleet: ask a model on this computer", "type": "process", "command": "python3", "args": ["workbook.py", "send", "${input:workbook}", "--to", "ollama", "--model", "${input:model}"], "options": { "cwd": "${workspaceFolder}/starter-kit" }, "problemMatcher": [] }
   ]
 }

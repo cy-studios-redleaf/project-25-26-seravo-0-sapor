@@ -7,19 +7,21 @@ Several assistants and models contributed. Each has a written scope, and none ma
 | Tier | Who | Role | Limits |
 |---|---|---|---|
 | 1 | Cloud assistants, in order of preference: **Claude**, **Gemini**, **Microsoft Copilot**, **GitHub Copilot** | Reasoning, design proposals, multi-phase prompts, multi-file edits and deployment help. | Advisory. They do not run fleet operations or bypass Seravo-0's checks. |
-| 2 | **Seravo-0** (local) | Central decision and dispatch. Chooses whether an approved job runs, records outcomes and reports incidents. | Fails closed on conflicts, unsafe targets, untrusted instructions and missing authorisation. |
+| 2 | **Seravo-0** (local), helped by [**Seravo-0/2**](seravo-0.md#seravo-02-a-second-pair-of-hands) on the Windows hub | Central decision and dispatch. Chooses whether an approved job runs, records outcomes and reports incidents. | Fails closed on conflicts, unsafe targets, untrusted instructions and missing authorisation. |
 | 3 | **Aider with a local Qwen2.5-Coder model** | Makes small, bounded code repairs that Seravo-0 requests. | No cloud dependency, no fleet-wide authority, no credential access. A repair is not accepted until checks and the diff are reviewed. |
 
 ## Other assistants and models used
 - **Claude Code**, **Codex** and **Continue** work inside the editor. Claude Code also set up the automatic archive of every prompt and reply. Code written by the other assistants is to be reviewed by Claude as usage limits allow.
-- **Local models** run on the central node: three sizes of Qwen2.5-Coder, a Llama 3 model, and a custom Seravo-0 model whose instructions confine it to its network-management domain so it does not invent commands.
+- **Local models** run on two machines. The orchestrator has three sizes of Qwen2.5-Coder, a Llama 3 model, and the custom Seravo-0 model. The Windows hub has Seravo-0/2. Both Seravo models are told to stay within network management and not to invent commands.
 - **LiteLLM** acts as a router between tools and models, and **Open WebUI** gives a chat front end to the local models.
 
 ## Sharing work between the two local models
 
-The orchestrator has no graphics card; the Windows hub has a small one. In a December 2026 test the hub read a prompt about 100 times faster, while both wrote answers at a similar speed. Long prompts therefore go to the hub, and the orchestrator's model is kept for short prompts, slow background reviews and as a backup.
+Seravo-0 runs on the orchestrator, which has no graphics card. Seravo-0/2 runs on the Windows hub, which has a small one and read text 30 to 100 times faster in December 2026 tests. They write at a more similar speed. Long prompts therefore go to Seravo-0/2, and Seravo-0's model is kept for short prompts, unhurried reviews and as a backup.
 
 ![Which local model answers, and which one steps in](diagrams/model-sharing.svg)
+
+[Sharing the thinking](ai-swarm.md) has the measurements and a version you can run on your own machines.
 
 ## Handoff rules
 1. Exchange configuration as standard, minified JSON.

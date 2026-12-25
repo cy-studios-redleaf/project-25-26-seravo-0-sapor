@@ -22,7 +22,7 @@ It is built from ordinary equipment: reconditioned laptops, a Windows machine, a
 
 ![The machines and how they connect: two on network cable, the rest on Wi-Fi](docs/diagrams/fleet-today.svg)
 
-The **orchestrator** is a laptop with its lid shut. It keeps watch, sends the alerts and holds the notes. The **Windows hub** has the graphics card, so it does the listening and the quicker thinking. [Who does what](docs/fleet-clients.md) · [The same fleet away from home](docs/mesh-and-updates.md)
+The **orchestrator** is a laptop with its lid shut. It keeps watch, sends the alerts and holds the notes. The **Windows hub** has the graphics card, so it does the listening and runs **Seravo-0/2**, a second model that takes the long reading off the orchestrator. [Who does what](docs/fleet-clients.md) · [The same fleet away from home](docs/mesh-and-updates.md)
 
 ## When something happens
 
@@ -38,7 +38,7 @@ Say the wake word and ask. The answer comes from reviewed notes about the fleet,
 
 ![A spoken question, with a backup model](docs/diagrams/spoken-question.svg)
 
-It can still be wrong, and the backup model knows nothing about the fleet. [How the models share the work](docs/ai-team.md)
+It can still be wrong, and the backup model knows nothing about the fleet. [Why there are two models](docs/seravo-0.md#seravo-02-a-second-pair-of-hands)
 
 ## See it live
 
@@ -61,14 +61,15 @@ The [starter kit](starter-kit/README.md) is the part you can run today. It is pl
 | **See it work** | `python3 demo.py` plays one night in about 20 seconds |
 | **Describe your machines** | Fill in [fleet-workbook.xlsx](starter-kit/fleet-workbook.xlsx), in Excel or LibreOffice |
 | **Make it real** | `python3 workbook.py build my-fleet.xlsx` writes the settings for you |
+| **Put your own AI models to work** | `python3 swarm.py demo` shows how [several modest machines share the thinking](docs/ai-swarm.md) |
 | **Get help from any AI** | `python3 workbook.py send my-fleet.xlsx --to clipboard` hands it over: use [a web chat, VS Code or a model on your own computer](starter-kit/README.md#let-an-ai-assistant-help), with the addresses left out |
 | **Keep the answers** | [Ctrl+S in your browser](starter-kit/README.md#keep-the-answer-with-ctrls) saves an AI chat as a small, clean file |
 
-The kit watches, alerts and reports. It does not include the AI, the voice service or the network controller link, which stay in the private deployment.
+The kit watches, alerts and reports. You bring the AI models if you want them. It does not include the voice service or the network controller link, which stay in the private deployment.
 
 ## What is real, and what is next
 
-The pictures above show the private deployment on 25 December 2026. [Current status](docs/current-status.md) lists what was tested and what was not. The [long-term design](docs/architecture.md) adds a firewall machine, a backup internet link and a second model.
+The pictures above show the private deployment on 25 December 2026. [Current status](docs/current-status.md) lists what was tested and what was not. The [long-term design](docs/architecture.md) adds a firewall machine, a backup internet link and a separate model for other jobs.
 
 ![The order of work: a safe core, then services people use, then future goals](docs/diagrams/roadmap.svg)
 
@@ -92,7 +93,7 @@ It belongs to the network, and to a novel that has been growing beside it for 20
 | Understand the design | [Architecture](docs/architecture.md), [Seravo-0 and its limits](docs/seravo-0.md), [network roles](docs/network-roles.md), [machines](docs/fleet-clients.md), [principles](docs/principles.md) |
 | Follow the mechanics | [Checking machines](docs/polling.md), [alerts](docs/ntfy-alerts.md), [sample messages](docs/report-examples.md), [phone commands](docs/command-bridge.md), [network controller](docs/controller-integration.md), [program logic](docs/program-logic.md) |
 | Look after it | [Monitoring and protection](docs/monitoring-and-protection.md), [mesh and updates](docs/mesh-and-updates.md), [adding a machine](docs/safe-client-enrollment.md), [software used](docs/stack.md) |
-| See how it is made | [The AI team](docs/ai-team.md), [workflow](docs/workflow.md), [all the diagrams](docs/illustrations.md), [glossary](docs/glossary.md) |
+| See how it is made | [The AI team](docs/ai-team.md), [the AI swarm](docs/ai-swarm.md), [workflow](docs/workflow.md), [all the diagrams](docs/illustrations.md), [glossary](docs/glossary.md) |
 | Imagine what comes next | [Future integrations](docs/future-integrations.md), [the novel](docs/novel-and-seravo.md) |
 | Help, or check the rules | [Contributing](CONTRIBUTING.md), [what is public and what is withheld](docs/about-this-repository.md), [private and public notes](docs/private-public-docs.md) |
 

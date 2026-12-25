@@ -234,6 +234,8 @@ no secrets, no root) are now broken.
 
 A small local model works if you keep each request narrow: paste one file, one goal, one diff. Large multi-file rewrites are where small models go wrong. Always run `python3 -m unittest discover -s tests` after a change.
 
+With models on two or more machines, [swarm.py](../docs/ai-swarm.md) sends each question to the best one and can have another check the answer.
+
 ## When something goes wrong
 
 | Problem | What to do |

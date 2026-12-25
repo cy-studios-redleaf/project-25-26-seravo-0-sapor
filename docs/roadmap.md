@@ -18,7 +18,7 @@ Details and limits: [current status](current-status.md).
 
 ## In progress
 - **Wi-Fi self-repair** on the laptops: written and rehearsed, not yet switched on.
-- **Sharing the two local models** so a spoken question goes ahead of long background jobs.
+- **Sharing the two local models:** [Seravo-0/2](seravo-0.md#seravo-02-a-second-pair-of-hands) already takes the long reading. Next, a spoken question should go ahead of long background jobs.
 - **Clearer notification wording** and one daily summary.
 - **Golden master laptop fleet:** reconditioned Dell laptops stamped from one image and one idempotent install script.
 - **Voice assistant with Home Assistant:** questions first, then a short list of approved actions.
@@ -26,7 +26,7 @@ Details and limits: [current status](current-status.md).
 - **IoT onboarding:** fixing join problems on one segment.
 
 ## Further integrations (idea stage)
-Details in [future-integrations.md](future-integrations.md): a second LLM (Seravo-1), voice and speech-to-text, home-automation control, media capability, a weather station, LiDAR presence sensing, solar and utilities monitoring, and wider IoT plans (onboarding checklist, behaviour baselines, lifecycle tracking, quarantine).
+Details in [future-integrations.md](future-integrations.md): a second LLM (Seravo-1), asking for live data by voice, voice and speech-to-text, home-automation control, media capability, a weather station, LiDAR presence sensing, solar and utilities monitoring, and wider IoT plans (onboarding checklist, behaviour baselines, lifecycle tracking, quarantine).
 
 ## Planned clients
 - **Edge enforcer in line:** a Dell OptiPlex micro-PC (candidate) with dual-uplink (satellite plus cellular) firewall, intrusion prevention, DNS filtering, transparent proxy, mirror telemetry, a fail-closed bypass cable and audible alarms.

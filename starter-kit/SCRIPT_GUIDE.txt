@@ -391,11 +391,23 @@ demo.py — a pretend fleet, one night
           decisions shown are the real ones; main prints them.
   Limits: not evidence about any real machine. It is not installed by fleetctl.
 
+swarm.py — share questions between AI models at home
+  Inputs: config/swarm.json (written by workbook.py build from the AI model
+          column) and state/swarm_speeds.json (written by check).
+  Actions: demo plans pretend work with no network; check times each model; ask
+           sends one question; batch shares a file of questions.
+  Blocks: load refuses online models and unusable addresses; plan gives each job
+          to the machine expected to finish first; answer_one tries the others
+          after a failure; review asks a different model and treats anything
+          unclear as a doubt (exit code 2).
+  Limits: answers are text and are never run. Ollama has no password, so keep it
+          on a private mesh. Not installed by fleetctl.
+
 workbook.py — spreadsheet to settings, or to a brief
   Inputs: an .xlsx copy of fleet-workbook.xlsx (Settings and Machines sheets;
           Roles feeds the drop-down lists). A machine may have many roles.
-  Actions: build writes config/fleet.env and config/fleet_manifest.json, mode
-           0600, and refuses to overwrite without --replace; brief prints a
+  Actions: build writes config/fleet.env and config/fleet_manifest.json, plus
+           config/swarm.json if a machine has an AI model, all mode 0600, and refuses to overwrite without --replace; brief prints a
            shareable description; new writes a blank workbook.
   Blocks: blank/write_blank create the workbook with text-only entry cells;
           read/load parse cells as data and never evaluate formulas; convert
@@ -436,6 +448,11 @@ cleanup. "Test-local" below means scoped to the test, not stored beside its sour
 
 tests/test_demo.py
   Blocks: alerts only on changes; proves no socket and no file write is used.
+
+tests/test_swarm.py
+  Blocks: long text goes to the fastest reader; another machine takes over; the
+          checker is a different model and doubts by default; online models are
+          refused. Uses a pretend model on this computer only.
 
 tests/test_userscript.py
   Blocks: named sites only; no code that can send data out.

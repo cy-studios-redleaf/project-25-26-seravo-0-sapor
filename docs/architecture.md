@@ -60,6 +60,6 @@ The fleet avoids a one-size-fits-all operating system. Linux (Pop!_OS) carries t
 
 ## Models
 
-- The orchestrator holds several local models but has no graphics card, so long prompts go to the Windows hub. See [sharing work between the models](ai-team.md#sharing-work-between-the-two-local-models).
+- The orchestrator holds several local models but has no graphics card, so long prompts go to [Seravo-0/2](seravo-0.md#seravo-02-a-second-pair-of-hands) on the Windows hub. See [sharing work between the models](ai-team.md#sharing-work-between-the-two-local-models).
 - Scouts are designed to talk to the orchestrator rather than run heavy models themselves. Where a scout runs a model locally, it is a small, quantised one.
 - The creative node runs its own separate model.

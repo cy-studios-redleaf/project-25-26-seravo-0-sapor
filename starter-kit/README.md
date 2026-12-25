@@ -65,6 +65,18 @@ ollama run my-fleet
 - **Do not upload the workbook itself** to an online assistant. It holds your real addresses.
 - **Answers are advice.** The assistant suggests changes to type into the workbook. Small models make more mistakes, so check what they say.
 
+### Share the work between your own models
+
+Have more than one computer? Write each machine's Ollama model in the workbook's **AI model** column and build again. Then:
+
+```sh
+python3 swarm.py demo                                  # the idea, with pretend machines
+python3 swarm.py check                                 # measure your own
+python3 swarm.py ask "Why is my Wi-Fi slow?" --review  # best machine answers, another checks
+```
+
+Long questions go to the machine that reads fastest, and another takes over if it is switched off. Ollama has no password, so let other machines reach it only over your private mesh. [How it works, and what it cannot do](../docs/ai-swarm.md)
+
 ### Keep the answer with Ctrl+S
 
 [save-chat.user.js](browser/save-chat.user.js) turns **Ctrl+S** on an AI chat page into a small, clean file. It scrolls up to load the older messages, then saves the conversation as JSON. If you select some text first, it saves only that.
@@ -88,7 +100,7 @@ It runs only on the chat sites listed at the top of the script, and it has no co
 - **Wakes** sleeping machines only if you marked them and asked for it.
 - **Checks its own project** and [keeps private and public notes apart](../docs/private-public-docs.md), if you want that.
 
-It does not include an AI model, a network controller link or the author's real settings. An installed kit is not proof that a machine is healthy; [monitoring and protection](../docs/monitoring-and-protection.md) explains what the reports can and cannot tell you.
+It works without AI, and it does not include a model, a network controller link or the author's real settings. An installed kit is not proof that a machine is healthy; [monitoring and protection](../docs/monitoring-and-protection.md) explains what the reports can and cannot tell you.
 
 ## What is in the box
 
@@ -96,6 +108,7 @@ It does not include an AI model, a network controller link or the author's real 
 README.md                    this file
 demo.py                      a pretend night, no setup and no network
 fleet-workbook.xlsx          the blank spreadsheet to copy and fill in
+swarm.py                     shares questions between AI models on your own machines
 workbook.py                  spreadsheet to settings, or to an AI assistant
 browser/save-chat.user.js    Ctrl+S saves an AI chat as a small file
 PROMPT_GUIDE.md              prompts to paste into an AI assistant, in order

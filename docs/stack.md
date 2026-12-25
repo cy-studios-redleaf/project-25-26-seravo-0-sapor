@@ -34,7 +34,7 @@ Product names and categories only. Versions, configurations, hostnames and ports
 
 ## AI stack
 - **Ollama:** runs the local models.
-- **Models:** Qwen2.5-Coder (three sizes), Llama 3, and custom Seravo-0 models on the orchestrator and the Windows hub.
+- **Models:** Qwen2.5-Coder (three sizes), Llama 3, and two custom models: Seravo-0 on the orchestrator and Seravo-0/2 on the Windows hub.
 - **Aider:** applies bounded code repairs.
 - **LiteLLM:** router between tools and models.
 - **Open WebUI:** chat front end for local models.

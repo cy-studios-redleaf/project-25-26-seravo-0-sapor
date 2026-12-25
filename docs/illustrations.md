@@ -18,6 +18,7 @@ Each picture lives on the page that explains it, so nothing is shown twice. This
 | Phone commands and the review page | [Command bridge](command-bridge.md) |
 | Small repairs, then a person | [Monitoring and protection](monitoring-and-protection.md#self-healing-and-optimisation) |
 | Which model answers | [AI team](ai-team.md) |
+| Several small models sharing the work | [AI swarm](ai-swarm.md) |
 | From a saved chat to an answer | [Workflow](workflow.md) |
 | How code reaches the laptops | [Program logic](program-logic.md) |
 | Access tiers | [Network roles](network-roles.md) |

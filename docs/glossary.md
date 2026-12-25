@@ -3,6 +3,9 @@
 | Term | Meaning |
 |---|---|
 | Seravo-0 | The AI that monitors and helps protect the network. |
+| Seravo-0/2 | The second local model, on the Windows hub. It shares Seravo-0's rules and takes the long reading. |
+| Swarm | Several AI models on your own machines sharing work. |
+| Token | A piece of text a model reads or writes, roughly three quarters of a word. |
 | Mesh network | A private network where devices reach each other through an encrypted overlay, wherever they are. |
 | Client | Any device that joins the mesh and has a role. |
 | Orchestrator | The central machine that runs the LLM, sandbox and short-term memory. |

@@ -22,7 +22,7 @@ GOOD = {"Name": "kitchen-laptop", "What it is": "Kitchen laptop", "System": "Lin
         "Hardware address (MAC)": "00:11:22:33:44:55", "Mesh name": "secret-host", "Fixed address": "192.0.2.9",
         "Check port": "22", "May be woken": "no", "Notes": "Ask kitchen-laptop at 192.0.2.77"}
 BIG = {"Name": "big-desktop", "What it is": "Office desktop", "Main role": "Hub", "Second role": "Local AI", "Third role": "hub",
-       "More roles": "Media, my own role; Voice assistant", "Memory (GB)": "128", "Graphics card": "24 GB"}
+       "More roles": "Media, my own role; Voice assistant", "AI model": "llama3.2:3b", "Memory (GB)": "128", "Graphics card": "24 GB"}
 
 
 def fill(path, machines, settings=()):
@@ -107,6 +107,18 @@ class WorkbookTests(unittest.TestCase):
         self.assertEqual([n["name"] for n in nodes], ["kitchen-laptop"])   # the hub does not check itself
         self.assertEqual(nodes[0]["roles"], ["Everyday computer", "Media", "Spare"])
         self.assertIn("| Office desktop | Hub, Local AI, Media, my own role, Voice assistant |", workbook.brief(settings, machines))
+
+    def test_ai_models_become_a_swarm(self):
+        fill(self.book, [BIG, {**GOOD, "AI model": "qwen2.5:7b"}])
+        workbook.build(self.book, self.out)
+        self.assertEqual(json.loads((self.out / "swarm.json").read_text())["members"], [
+            {"name": "big-desktop", "address": "127.0.0.1", "model": "llama3.2:3b"},
+            {"name": "kitchen-laptop", "address": "secret-host", "model": "qwen2.5:7b"}])
+        self.assertEqual(stat.S_IMODE(os.stat(self.out / "swarm.json").st_mode), 0o600)
+        for wrong in ({"AI model": "big:cloud"}, {"AI model": "ok", "Mesh name": "", "Fixed address": ""}):
+            fill(self.book, [BIG, {**GOOD, **wrong}])
+            with self.assertRaisesRegex(workbook.Problem, "row 4"):
+                workbook.build(self.book, self.out, replace=True)
 
     def test_exactly_one_hub(self):
         for machines, words in (([GOOD], "exactly one"), ([BIG, {**GOOD, "Main role": "Hub"}], "alert twice"), ([BIG], "at least one machine")):

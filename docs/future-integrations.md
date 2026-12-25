@@ -20,10 +20,25 @@ No verified controller connector was found. Do not infer a product, API or opera
 
 ## Seravo-1: a second LLM
 
-- **What.** A second local LLM instance alongside Seravo-0. Seravo-0 keeps its network-guardian directive. Seravo-1 would take on a different scope, with its own written directive, so neither model's instructions have to stretch.
+- **What.** A second local LLM with its own job, alongside Seravo-0. This is not [Seravo-0/2](seravo-0.md#seravo-02-a-second-pair-of-hands), which already runs and shares Seravo-0's job. Seravo-0 keeps its network-guardian directive. Seravo-1 would take on a different scope, with its own written directive, so neither model's instructions have to stretch.
 - **Why.** Separate concerns (security versus the rest), a second opinion on a proposed action, and resilience if one model or machine is down. It also overlaps with the planned creative and failover node (see [fleet-clients.md](fleet-clients.md)).
 - **Design.** Its scope would be written down before it is switched on. It would use the same handoff rules, the same human approval and the same fail-closed behaviour as Seravo-0, and no authority over network changes by default.
 - **Open.** Which machine hosts it, what its directive covers, and how disagreement between the two models is settled (the usual answer: ask a person).
+
+## Asking for live data
+
+- **What.** Ask out loud, "Who is using the internet right now?", and get an answer checked at that moment instead of one from the notes.
+- **How.** The voice assistant would pass the request to Seravo-0, which checks it against a fixed list of read-only questions, collects the data and hands it back to be spoken. The assistant never contacts the machines with commands of its own, and a request outside the list is refused.
+- **Today.** The assistant can already read live fleet and network summaries for a fixed set of questions. The vetted request through Seravo-0 is not built.
+
+| Question | What a test showed on 25 December 2026 |
+|---|---|
+| How is the satellite link? | Available from the dish: live speed, delay and faults, and second-by-second history for the last 15 minutes. Speed tests every four hours go back about nine days. |
+| Which machine is busiest? | Available from the network controller: current traffic and the total since each device connected. The total includes traffic inside the house. |
+| Which program is it? | Possible on the project's own Linux computers. Not possible this way for phones, TVs or gadgets. |
+| Which app or website? | Not tested. It depends on what the router can recognise, and it raises a privacy question for everyone in the house. |
+
+- **Before it is built.** Decide who may ask about whose device, and how long answers are kept. The default would be totals by machine, with app detail only for the project's own computers.
 
 ## Voice and voice-to-text
 
