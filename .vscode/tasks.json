@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    { "id": "workbook", "type": "promptString", "description": "Your filled-in workbook", "default": "my-fleet.xlsx" },
+    { "id": "model", "type": "promptString", "description": "Ollama model to use", "default": "llama3.2" }
+  ],
+  "tasks": [
+    { "label": "Fleet: watch the demo", "type": "process", "command": "python3", "args": ["demo.py"], "options": { "cwd": "${workspaceFolder}/starter-kit" }, "problemMatcher": [] },
+    { "label": "Fleet: build settings from my workbook", "type": "process", "command": "python3", "args": ["workbook.py", "build", "${input:workbook}"], "options": { "cwd": "${workspaceFolder}/starter-kit" }, "problemMatcher": [] },
+    { "label": "Fleet: open my brief in VS Code chat", "type": "process", "command": "python3", "args": ["workbook.py", "send", "${input:workbook}", "--to", "vscode"], "options": { "cwd": "${workspaceFolder}/starter-kit" }, "problemMatcher": [] },
+    { "label": "Fleet: ask a model on this computer", "type": "process", "command": "python3", "args": ["workbook.py", "send", "${input:workbook}", "--to", "ollama", "--model", "${input:model}"], "options": { "cwd": "${workspaceFolder}/starter-kit" }, "problemMatcher": [] }
+  ]
+}

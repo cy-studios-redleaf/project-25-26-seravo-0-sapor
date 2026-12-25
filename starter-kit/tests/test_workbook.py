@@ -1,12 +1,18 @@
+import argparse
+import contextlib
+import http.server
+import io
 import json
 import os
 import re
 import stat
 import sys
 import tempfile
+import threading
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -107,6 +113,62 @@ class WorkbookTests(unittest.TestCase):
             fill(self.book, machines)
             with self.assertRaisesRegex(workbook.Problem, words):
                 workbook.convert(*workbook.load(self.book))
+
+    def args(self, to, **more):
+        return argparse.Namespace(**{"to": to, "model": "m", "save_as": None, "server": "http://127.0.0.1:1", "yes": False, **more})
+
+    def quiet(self, *args, **kwargs):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            return workbook.send(*args, **kwargs), out.getvalue()
+
+    def test_nothing_is_sent_without_a_yes(self):
+        def closed(_):
+            raise EOFError
+        with mock.patch.object(workbook.subprocess, "run", side_effect=AssertionError), \
+                mock.patch.object(workbook.urllib.request, "urlopen", side_effect=AssertionError):
+            for to in ("clipboard", "vscode", "ollama"):
+                for reply in (lambda _: "", lambda _: "no", closed):
+                    result, shown = self.quiet("THE BRIEF", self.args(to), ask=reply)
+                    self.assertEqual(result, "Nothing was sent.")
+                    self.assertIn("THE BRIEF", shown)
+
+    def test_clipboard_and_vscode_commands(self):
+        with mock.patch.object(workbook.shutil, "which", side_effect=lambda name: name in ("xclip", "code")), \
+                mock.patch.dict(os.environ, {"DISPLAY": ":0"}), mock.patch.object(workbook, "ROOT", self.dir), \
+                mock.patch.object(workbook.subprocess, "run") as run:
+            self.quiet("BRIEF", self.args("clipboard", yes=True))
+            self.assertEqual((run.call_args.args[0][0], run.call_args.kwargs["input"]), ("xclip", b"BRIEF"))
+            self.quiet("BRIEF", self.args("vscode", yes=True))
+            command = run.call_args.args[0]
+            self.assertEqual(command[:4], ["code", "chat", "--mode", "ask"])
+            self.assertEqual(Path(command[5]).read_text(), "BRIEF")
+
+    def test_ollama_ask_and_save(self):
+        seen = []
+
+        class Fake(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                seen.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+                self.send_response(200)
+                self.end_headers()
+                lines = [{"status": "success"}] if self.path == "/api/create" else [{"message": {"content": "Hel"}}, {"message": {"content": "lo"}, "done": True}]
+                self.wfile.write(b"".join(json.dumps(line).encode() + b"\n" for line in lines))
+
+            def log_message(self, *_):
+                pass
+
+        with http.server.HTTPServer(("127.0.0.1", 0), Fake) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            address = f"http://127.0.0.1:{server.server_port}"
+            _, shown = self.quiet("BRIEF", self.args("ollama", server=address, yes=True))
+            result, _ = self.quiet("BRIEF", self.args("ollama", server=address, yes=True, save_as="my-fleet"))
+            server.shutdown()
+        self.assertEqual(shown, "Hello")
+        self.assertIn("ollama run my-fleet", result)
+        self.assertEqual([path for path, _ in seen], ["/api/chat", "/api/create"])
+        self.assertEqual(seen[1][1], {"model": "my-fleet", "from": "m", "system": "BRIEF"})
+        with self.assertRaisesRegex(workbook.Problem, "Is it running"):
+            self.quiet("BRIEF", self.args("ollama", yes=True))
 
     def test_not_a_workbook(self):
         self.book.write_text("hello")

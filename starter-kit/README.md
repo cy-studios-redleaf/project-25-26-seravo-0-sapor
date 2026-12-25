@@ -41,13 +41,41 @@ You need one Linux machine that is always on.
 
 ### Let an AI assistant help
 
+![Four ways to give your workbook to an AI assistant, and Ctrl+S to keep the answer](../docs/diagrams/ai-routes.svg)
+
+Your workbook can go to an assistant four ways. Each sends a **brief**: your machines, roles and goal, with names, addresses and your alert topic left out or replaced with `[private]`.
+
+| You use | Run this |
+|---|---|
+| **A web chat** (Claude, Gemini, Copilot, ChatGPT) | `python3 workbook.py send my-fleet.xlsx --to clipboard`, then paste |
+| **VS Code** | `python3 workbook.py send my-fleet.xlsx --to vscode` opens its chat with the brief attached |
+| **A terminal assistant** | `python3 workbook.py brief my-fleet.xlsx \| claude -p "Review my fleet"` |
+| **A model on your own computer** | `python3 workbook.py send my-fleet.xlsx --to ollama --model llama3.2` |
+
+In VS Code you can also choose **Terminal → Run Task** and pick one of the *Fleet* tasks.
+
+To keep a local model that always knows your fleet, add a name. Run it again when your workbook changes:
+
 ```sh
-python3 workbook.py brief my-fleet.xlsx
+python3 workbook.py send my-fleet.xlsx --to ollama --model llama3.2 --save-as my-fleet
+ollama run my-fleet
 ```
 
-This prints a description you can paste into Claude, Gemini, Copilot or a model on your own computer. Machine names, addresses and your alert topic are left out or replaced with `[private]`. **Read it before you share it**, because it cannot recognise every private detail you type into the notes. Answers come back as changes to make in the workbook, so you stay in charge. It also asks the assistant to look at how your roles are shared out, using the memory and graphics card you listed.
+- **You see it first.** `send` shows the text and asks before it goes anywhere. Look for private details in your notes, because it cannot recognise every one. With `brief` and a pipe there is no question, so read the brief once beforehand.
+- **Do not upload the workbook itself** to an online assistant. It holds your real addresses.
+- **Answers are advice.** The assistant suggests changes to type into the workbook. Small models make more mistakes, so check what they say.
 
-Do not upload the workbook itself to an online assistant.
+### Keep the answer with Ctrl+S
+
+[save-chat.user.js](browser/save-chat.user.js) turns **Ctrl+S** on an AI chat page into a small, clean file. It scrolls up to load the older messages, then saves the conversation as JSON. If you select some text first, it saves only that.
+
+1. Add [Tampermonkey](https://www.tampermonkey.net/) to your browser. In Chrome, also turn on **Allow User Scripts** in the extension's details.
+2. [Open the script](https://raw.githubusercontent.com/cy-studios-redleaf/project-25-26-seravo-0-sapor/master/starter-kit/browser/save-chat.user.js) and choose **Install**.
+3. On Gemini, ChatGPT, Claude, Copilot or a local Open WebUI, press **Ctrl+S**.
+
+The file goes to your downloads folder. To feed an archive, set the browser's download location to your ingress folder, or move the file there.
+
+It runs only on the chat sites listed at the top of the script, and it has no code that sends anything out. Email addresses and common key formats are replaced, but read a file before you share it. Chat sites change often: for a long chat, check that the first message is there. **Ctrl+Shift+S** is left to your browser.
 
 ## How it fits together
 
@@ -68,7 +96,8 @@ It does not include an AI model, a network controller link or the author's real 
 README.md                    this file
 demo.py                      a pretend night, no setup and no network
 fleet-workbook.xlsx          the blank spreadsheet to copy and fill in
-workbook.py                  spreadsheet to settings, or to a brief for an AI assistant
+workbook.py                  spreadsheet to settings, or to an AI assistant
+browser/save-chat.user.js    Ctrl+S saves an AI chat as a small file
 PROMPT_GUIDE.md              prompts to paste into an AI assistant, in order
 INFORMATION_CHECKLIST.md     the facts to gather before you prompt
 SCRIPT_GUIDE.txt             complete script/block and connector reference

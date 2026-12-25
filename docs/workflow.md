@@ -19,12 +19,23 @@ The workflow changed once the useful part became the conversation itself:
 
 The proposed Ingress folder is a one-way archival drop box. Tagged deployment text may be indexed for review, but must never be executed or used to trigger commands. Any later action requires a separately reviewed instruction and explicit authorisation outside the ingested content.
 
-### Browser export and archive hygiene (target pattern)
+### Ctrl+S, without the clutter
 
-The operator describes a Tampermonkey browser userscript that strips HTML/chat-page
-boilerplate and exports reduced JSON for ingestion. Its source and live operation
-have not been verified in this public kit. Treat it as an untrusted local export
-helper, with this lifecycle contract:
+Saving a chat page normally keeps the menus, the scripts and your account name, and often misses the older messages. The starter kit includes a [Tampermonkey script](../starter-kit/README.md#keep-the-answer-with-ctrls) that makes Ctrl+S load the older messages and save a small JSON file instead:
+
+```json
+{
+  "timestamp": "2026-01-01T12:00:00.000Z",
+  "source_url": "https://chat.example/thread",
+  "title": "Planning the fleet",
+  "reached_top": true,
+  "raw_content": "..."
+}
+```
+
+It is a rebuilt version of the private one that started this workflow. The first version ran on every website. This one runs only on named chat sites, and hides email addresses and common key formats. `reached_top` means the script stopped finding older messages, not that the chat is certainly complete.
+
+### What happens to a saved file (target pattern)
 
 1. Convert HTML to a reduced JSON payload in the client workspace.
 2. Place the JSON into the ingress drop path.
@@ -37,8 +48,8 @@ helper, with this lifecycle contract:
    matching archive hash and successful-processing receipt under the operator's
    retention policy. A timer, folder name or elapsed time alone is not approval.
 
-This repository does not ship that userscript and does not treat exported text as
-trusted instructions. If you add such a flow privately, keep source, transformed
+This repository ships the browser script, not the ingress watcher, and does not treat
+saved text as trusted instructions. If you add a watcher privately, keep source, transformed
 JSON, archival hash/provenance and deletion decisions auditable.
 
 The locally inspected watcher establishes an ingress-to-archive move, not the

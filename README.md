@@ -61,7 +61,8 @@ The [starter kit](starter-kit/README.md) is the part you can run today. It is pl
 | **See it work** | `python3 demo.py` plays one night in about 20 seconds |
 | **Describe your machines** | Fill in [fleet-workbook.xlsx](starter-kit/fleet-workbook.xlsx), in Excel or LibreOffice |
 | **Make it real** | `python3 workbook.py build my-fleet.xlsx` writes the settings for you |
-| **Get help from any AI** | `python3 workbook.py brief my-fleet.xlsx` describes your fleet with the addresses left out |
+| **Get help from any AI** | `python3 workbook.py send my-fleet.xlsx --to clipboard` hands it over: use [a web chat, VS Code or a model on your own computer](starter-kit/README.md#let-an-ai-assistant-help), with the addresses left out |
+| **Keep the answers** | [Ctrl+S in your browser](starter-kit/README.md#keep-the-answer-with-ctrls) saves an AI chat as a small, clean file |
 
 The kit watches, alerts and reports. It does not include the AI, the voice service or the network controller link, which stay in the private deployment.
 

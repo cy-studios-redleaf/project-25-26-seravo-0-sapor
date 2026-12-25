@@ -1,19 +1,30 @@
 #!/usr/bin/env python3
-"""Turn a filled-in spreadsheet into a working setup, or into a brief for an AI assistant.
+"""Turn a filled-in spreadsheet into a working setup, or give it to an AI assistant.
 
-  python3 workbook.py build my-fleet.xlsx     write config/fleet.env and config/fleet_manifest.json
-  python3 workbook.py brief my-fleet.xlsx     print a description that is meant to be shared
-  python3 workbook.py new blank.xlsx          write a fresh blank workbook
+  python3 workbook.py build my-fleet.xlsx                   write the settings the kit needs
+  python3 workbook.py brief my-fleet.xlsx                   print a description that is meant to be shared
+  python3 workbook.py send  my-fleet.xlsx --to clipboard    copy it, to paste into any web chat
+  python3 workbook.py send  my-fleet.xlsx --to vscode       open it in the VS Code chat
+  python3 workbook.py send  my-fleet.xlsx --to ollama --model llama3.2
+  python3 workbook.py new   blank.xlsx                      write a fresh blank workbook
+
+In a terminal, brief also feeds any command that reads text:
+  python3 workbook.py brief my-fleet.xlsx | claude -p "Review my fleet"
 
 Copy fleet-workbook.xlsx to my-fleet.xlsx first and fill that in. Keep it private:
 it holds your real addresses. The brief leaves addresses, names and topics out, but
-read it yourself before you paste it anywhere.
+read it yourself. send always shows it and asks before anything leaves this script.
 """
 import argparse
+import json
 import os
 import re
 import secrets
+import shutil
+import subprocess
 import sys
+import urllib.error
+import urllib.request
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
@@ -73,7 +84,9 @@ HELP = [
     "4.  In the starter-kit folder, run:   python3 workbook.py build my-fleet.xlsx",
     "5.  Then try it, without sending anything:   python3 src/fleet_poll.py --manifest config/fleet_manifest.json", "",
     "Want help from an AI assistant?",
-    "Run:   python3 workbook.py brief my-fleet.xlsx   and paste the result.",
+    "To paste into a web chat:   python3 workbook.py send my-fleet.xlsx --to clipboard",
+    "To open in VS Code:   python3 workbook.py send my-fleet.xlsx --to vscode",
+    "To use a model on your own computer:   python3 workbook.py send my-fleet.xlsx --to ollama --model llama3.2",
     "Do not upload this workbook to an online assistant. It holds your real addresses. The brief leaves them out.", "",
     "○ ///",
 ]
@@ -371,13 +384,103 @@ One machine can have several roles. The one with the role Hub does the checking,
 """
 
 
+# ---------- handing the brief to an assistant ----------
+
+QUESTION = "Read my fleet description and start with step 1."
+CLIPBOARDS = (("wl-copy", ["wl-copy"], "WAYLAND_DISPLAY"), ("xclip", ["xclip", "-selection", "clipboard"], "DISPLAY"),
+              ("xsel", ["xsel", "--clipboard", "--input"], "DISPLAY"), ("pbcopy", ["pbcopy"], None), ("clip.exe", ["clip.exe"], None))
+
+
+def to_clipboard(text):
+    for program, command, needs in CLIPBOARDS:
+        if shutil.which(program) and (needs is None or os.environ.get(needs)):
+            # These tools stay behind to serve the clipboard, so do not wait on their output.
+            subprocess.run(command, input=text.encode("utf-16" if program == "clip.exe" else "utf-8"), check=True, timeout=10,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return "Copied. Paste it into the assistant of your choice."
+    raise Problem("no clipboard program found (wl-copy, xclip or xsel). Use brief, and copy the text from the terminal")
+
+
+def to_vscode(text):
+    if not shutil.which("code"):
+        raise Problem("the VS Code command 'code' was not found")
+    path = ROOT / "state" / "fleet-brief.md"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    subprocess.run(["code", "chat", "--mode", "ask", "--add-file", str(path), QUESTION], check=True, timeout=60)
+    return f"Opened in the VS Code chat. The brief is also in {path}"
+
+
+def ollama(server, path, payload):
+    """Yield each JSON line of the reply."""
+    request = urllib.request.Request(server + path, json.dumps(payload).encode(), {"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=600) as reply:
+            for line in reply:
+                part_ = json.loads(line)
+                if part_.get("error"):
+                    raise Problem(f"Ollama said: {part_['error']}")
+                yield part_
+    except urllib.error.HTTPError as exc:
+        raise Problem(f"Ollama said: {exc.read(500).decode('utf-8', 'replace')}") from exc
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        raise Problem(f"no usable answer from Ollama at {server}. Is it running?") from exc
+
+
+def to_ollama(text, server, model, save_as=None):
+    if save_as:
+        for _ in ollama(server, "/api/create", {"model": save_as, "from": model, "system": text}):
+            pass
+        return f"Saved. Talk to it any time with:  ollama run {save_as}"
+    if len(text) > 12000:
+        print("This is a long brief. A small model may miss some of it.", file=sys.stderr)
+    for piece in ollama(server, "/api/chat", {"model": model, "options": {"num_ctx": 8192}, "messages": [
+            {"role": "system", "content": text}, {"role": "user", "content": QUESTION}]}):
+        print(piece.get("message", {}).get("content", ""), end="", flush=True)
+    return "\n\nThis is advice from a model. Check it before you change anything."
+
+
+def send(text, args, ask=input):
+    server = args.server.rstrip("/")
+    if args.to == "ollama":
+        if not args.model:
+            raise Problem("add --model with the name of a model you have. 'ollama list' shows them")
+        if not re.fullmatch(r"https?://[A-Za-z0-9.:\[\]-]+", server):
+            raise Problem("the server should look like http://127.0.0.1:11434")
+        if args.save_as and not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", args.save_as):
+            raise Problem("use lower case letters, numbers, dots and dashes for --save-as")
+    where = {"clipboard": "your clipboard", "vscode": "the VS Code chat, which may use an online model",
+             "ollama": f"the model {args.model} at {server}"}[args.to]
+    if not args.yes:
+        print(text)
+        print("-" * 60)
+        try:
+            answer = ask(f"Send the text above to {where}? Look for anything private first. [y/N] ")
+        except EOFError:
+            answer = ""
+        if answer.strip().lower() not in ("y", "yes"):
+            return "Nothing was sent."
+    if args.to == "clipboard":
+        return to_clipboard(text)
+    if args.to == "vscode":
+        return to_vscode(text)
+    return to_ollama(text, server, args.model, args.save_as)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=("build", "brief", "new"))
+    parser.add_argument("action", choices=("build", "brief", "send", "new"))
     parser.add_argument("workbook", type=Path)
     parser.add_argument("--out", type=Path, default=ROOT / "config", help="where build writes (default: config/)")
     parser.add_argument("--replace", action="store_true", help="overwrite existing configuration")
+    parser.add_argument("--to", choices=("clipboard", "vscode", "ollama"), help="where send puts the brief")
+    parser.add_argument("--model", help="Ollama model name")
+    parser.add_argument("--save-as", help="with ollama: keep your fleet as a named model instead of asking once")
+    parser.add_argument("--server", default="http://127.0.0.1:11434", help="Ollama address (default: this computer)")
+    parser.add_argument("--yes", action="store_true", help="send without showing the text and asking")
     args = parser.parse_args(argv)
+    if args.action == "send" and not args.to:
+        parser.error("send needs --to clipboard, vscode or ollama")
     try:
         if args.action == "new":
             write_blank(args.workbook)
@@ -385,12 +488,14 @@ def main(argv=None):
         elif args.action == "brief":
             print(brief(*load(args.workbook)))
             print("Read this through before you share it.", file=sys.stderr)
+        elif args.action == "send":
+            print(send(brief(*load(args.workbook)), args))
         else:
             manifest, sends = build(args.workbook, args.out.absolute(), args.replace)
             print(f"Ready: {len(manifest['nodes'])} machine(s) to watch, written to {args.out}")
             print("Alerts: " + ("your topic is in fleet.env. Subscribe to it in the ntfy app." if sends else "practice mode, because no ntfy topic is set."))
             print("Try it, sending nothing:  python3 src/fleet_poll.py --manifest config/fleet_manifest.json")
-    except (Problem, OSError) as exc:
+    except (Problem, OSError, subprocess.SubprocessError) as exc:
         print(f"workbook: {exc}", file=sys.stderr)
         return 1
     return 0

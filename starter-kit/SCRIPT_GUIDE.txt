@@ -402,9 +402,22 @@ workbook.py — spreadsheet to settings, or to a brief
           lists every mistake by row,
           needs exactly one Hub and leaves it out of the watched machines; build applies fleetctl.validate_runtime;
           masked/brief leave out names, addresses, topic and network name.
-  Side effects: build writes files. Nothing is sent, probed or installed.
+          send shows the brief, asks, then hands it to the clipboard, the VS Code
+          chat or an Ollama server; --yes skips the question; --save-as stores
+          the brief as a named Ollama model; --server defaults to this computer.
+  Side effects: build writes files. send to vscode writes state/fleet-brief.md,
+          and VS Code may use an online model. Nothing is probed or installed.
   Limits: masking cannot recognise every private detail in free text. A person
           must read the brief before sharing it.
+
+browser/save-chat.user.js — Ctrl+S on AI chat sites (JavaScript, for Tampermonkey)
+  Inputs: the open chat page, or the selected text.
+  Outputs: one JSON download with timestamp, source_url, title, reached_top and
+           raw_content. No network requests.
+  Blocks: loadOlder scrolls up until nothing new appears, Esc is pressed or a
+          minute passes; tidy replaces email addresses and common key formats.
+  Limits: runs only on the @match sites. Sites change, so long chats can be cut
+          short. Masking is a help, not a guarantee.
 
 ../docs/diagrams/build.py — draws the documentation pictures
   Inputs: the DIAGRAMS table in the script. Outputs: one .svg for each entry.
@@ -424,9 +437,13 @@ cleanup. "Test-local" below means scoped to the test, not stored beside its sour
 tests/test_demo.py
   Blocks: alerts only on changes; proves no socket and no file write is used.
 
+tests/test_userscript.py
+  Blocks: named sites only; no code that can send data out.
+
 tests/test_workbook.py
   Blocks: shipped workbook matches the script; private file modes; every mistake
-          reported; brief leaves private values out; bad files refused.
+          reported; brief leaves private values out; bad files refused; nothing
+          is sent without a yes; clipboard, VS Code and Ollama requests are exact.
 
 tests/test_fleetctl.py
   Blocks: FleetctlTests exercise settings/init, manifest dry-run, unsafe inputs,

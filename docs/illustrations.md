@@ -25,6 +25,7 @@ Each picture lives on the page that explains it, so nothing is shown twice. This
 | Software by machine | [Stack](stack.md) |
 | Public feed checks | [Public status](public-status.md) |
 | Private and public notes | [Two-tier documentation](private-public-docs.md) |
+| Four ways to ask an AI assistant | [Starter kit](../starter-kit/README.md#let-an-ai-assistant-help) |
 | Planned additions | [Future integrations](future-integrations.md#overview) |
 | The novel | [The novel and Seravo-0](novel-and-seravo.md) |
 

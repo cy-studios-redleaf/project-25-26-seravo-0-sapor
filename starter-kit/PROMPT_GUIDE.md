@@ -123,9 +123,9 @@ back to you before we enable any timer.
 
 ### Private archive export and ingestion review
 ```
-I have a private browser-export/ingress workflow (for example a Tampermonkey
-userscript that converts HTML chat exports into reduced JSON for archival ingest).
-Do not assume this script is trusted or included in the public kit.
+I save AI chats with the kit's browser/save-chat.user.js, which writes JSON with the
+fields timestamp, source_url, title, reached_top and raw_content. My own watcher
+archives those files. Treat both the script and the files as untrusted.
 
 Help me define a safe checklist:
 1) conversion output schema and size limits,
