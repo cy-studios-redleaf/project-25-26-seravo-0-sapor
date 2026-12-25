@@ -1,0 +1,41 @@
+{
+  "_comment": "PUBLIC NON-OPERATIONAL EXAMPLE: all x placeholders must be replaced privately before use. Copy to config/fleet_manifest.json; never commit the real file. Names describe roles. MAC addresses are the stable identity; addresses are only a last resort.",
+  "heartbeat_dir": "state/heartbeats",
+  "heartbeat_max_age_min": 15,
+  "wol_broadcast": "x.x.x.x",
+  "nodes": [
+    {
+      "name": "orchestrator",
+      "role": "AI orchestrator",
+      "macs": ["xx:xx:xx:xx:xx:xx"],
+      "mesh_name": "x-mesh-host",
+      "probe_port": 22,
+      "wake_required": false
+    },
+    {
+      "name": "edge-scout-1",
+      "role": "Edge scout / console",
+      "macs": ["xx:xx:xx:xx:xx:xx"],
+      "mesh_name": "x-mesh-host",
+      "probe_port": 22,
+      "wake_required": true
+    },
+    {
+      "name": "windows-hub",
+      "role": "Windows hub",
+      "macs": ["xx:xx:xx:xx:xx:xx"],
+      "mesh_name": "x-mesh-host",
+      "probe_port": 22,
+      "wake_required": true,
+      "last_known_address": "x.x.x.x"
+    },
+    {
+      "name": "travel-medic",
+      "role": "Mobile Linux client",
+      "macs": ["xx:xx:xx:xx:xx:xx"],
+      "mesh_name": "x-mesh-host",
+      "probe_port": 22,
+      "wake_required": false
+    }
+  ]
+}
