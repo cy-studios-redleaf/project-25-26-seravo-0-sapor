@@ -119,7 +119,7 @@ If the Windows hub's model is down, a small backup model answers general questio
 - **Two names.** Today she wakes to "Hey Jarvis", because that is the ready-made phrase in the listening program. The plan is for her to answer to **"Jenny"** or **"Seravo"**, whichever you say. Each name needs its own trained listening model, tested against ordinary conversation so she does not wake by accident.
 - **More live questions,** such as the busiest program on one of the project's computers. [Asking for live data](future-integrations.md#asking-for-live-data) lists what is left.
 - **More home actions,** such as speakers and music, each with its own rule about when to ask first.
-- **More places to talk.** A page for the phone and tablet exists but has not been confirmed in daily use. The plan is to add her as an assistant inside the home hub's phone app, so the phone's assistant button reaches her.
+- **More places to talk.** A page for the phone and tablet exists but has not been confirmed in daily use. She is now also an assistant inside the home hub, so its phone app can reach her with the same rules: lights are allowed, a reconnect needs a yes, and restarts are refused.
 - **Spoken requests that change something.** Not built. Any such request would need approval on a trusted device, never by voice alone.
 
 The voice service is not in the starter kit. The parts it uses are all free: openWakeWord, Whisper, Ollama and Piper.

@@ -14,8 +14,9 @@
 | Network use, connections and satellite link by voice | Running | Seven questions rehearsed on the hub against live data. Not yet confirmed by ear. |
 | Reconnecting a device by voice | Running | Both routes rehearsed on real devices: a Wi-Fi floodlight left and returned, and a home-automation link came back. The television itself has not been reconnected this way yet. |
 | Lights by voice | Running | One light was dimmed and restored for real, and read back each time. Asked by typing on the hub, not yet by voice. Switching off has only been tested with stand-ins. |
-| Home hub: dashboard, live fleet values, nightly encrypted backup | Running | Values arrive every few minutes. The first backup was made and copied off the machine; restoring one has not been tried. |
-| Private address for the home hub | Running | Opens over the mesh with a valid certificate. The phone can reach the address, and the hub's direct port stays closed to it. Sign-in on the phone is still to do. |
+| Home hub: dashboard, live fleet values, nightly encrypted backup | Running | Values arrive every few minutes. The first backup was copied off the machine, then restored into a sealed copy with no network: links, devices and history all came back. |
+| Private address for the home hub | Running | Opens over the mesh with a valid certificate. The phone can reach the address, and the hub's direct port stays closed to it. The phone is signed in, with alerts, an app lock and home-screen widgets. |
+| Jenny inside the home hub | Running | She answers there by text, and recorded speech was understood. Not yet confirmed with a live voice on the phone. |
 | Holiday colours for outdoor lights | Built, waiting for lights | Dates checked for two years. The colour lights are not linked yet, so it has never run on a real one. |
 | Spoken questions ([Jenny](jenny.md)) | Running | Confirmed by the owner. She now repeats the question and gives a time; this was tested on the hub, not yet confirmed by ear. She can still invent reasons that are not in its notes. |
 | Seravo-0/2 sharing the work | Running | Completed 849 of 1,095 read-only checks in 30 days. Spoken questions do not yet go ahead of long jobs. |
