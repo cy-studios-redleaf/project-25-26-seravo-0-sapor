@@ -14,6 +14,9 @@
 | Network use, connections and satellite link by voice | Running | Seven questions rehearsed on the hub against live data. Not yet confirmed by ear. |
 | Reconnecting a device by voice | Running | Both routes rehearsed on real devices: a Wi-Fi floodlight left and returned, and a home-automation link came back. The television itself has not been reconnected this way yet. |
 | Lights by voice | Running | One light was dimmed and restored for real, and read back each time. Asked by typing on the hub, not yet by voice. Switching off has only been tested with stand-ins. |
+| Home hub: dashboard, live fleet values, nightly encrypted backup | Running | Values arrive every few minutes. The first backup was made and copied off the machine; restoring one has not been tried. |
+| Private address for the home hub | Running | Opens over the mesh with a valid certificate. The phone can reach the address, and the hub's direct port stays closed to it. Sign-in on the phone is still to do. |
+| Holiday colours for outdoor lights | Built, waiting for lights | Dates checked for two years. The colour lights are not linked yet, so it has never run on a real one. |
 | Spoken questions ([Jenny](jenny.md)) | Running | Confirmed by the owner. She now repeats the question and gives a time; this was tested on the hub, not yet confirmed by ear. She can still invent reasons that are not in its notes. |
 | Seravo-0/2 sharing the work | Running | Completed 849 of 1,095 read-only checks in 30 days. Spoken questions do not yet go ahead of long jobs. |
 | Backup voice model | Running | One test question was answered in about 13 seconds. It has no access to fleet records. |
@@ -28,6 +31,9 @@ The [title page](../README.md#meet-the-fleet) shows the fleet as it is connected
 ## Lessons from this month
 
 - **Check for a block before restarting the router.** One machine's Wi-Fi failures were caused by a block on the network controller. Removing it fixed that machine at once. Other reconnection problems are still open.
+- **Match devices by hardware address, not by name.** Two dozen lights and plugs had half-finished names, and one floodlight was listed as a plug. Reading each address from the maker's app and matching it to the network list settled all 24.
+- **Try the real thing once.** The voice rename command had passed its tests with a stand-in, but the real controller refused it. The first real rename found the fault.
+- **Change access rules in small steps.** Save an exact copy, add one rule with its own tests, read the preview, then check from the device itself.
 - **Publish less often.** The status feed once committed every two minutes, which buried the project's real history. The publisher is now limited to once an hour.
 - **Give slow hardware its own time limit.** Reviews on the machine without a graphics card failed regularly because they shared a limit chosen for the faster one.
 

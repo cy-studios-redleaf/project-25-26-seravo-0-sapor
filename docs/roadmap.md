@@ -15,6 +15,7 @@ Work follows this order.
 - **Exact answers by voice** about equipment, network use, connections and the satellite link.
 - **Reconnecting a device by voice,** after a spoken yes. See [Jenny](jenny.md#reconnect-a-device).
 - **Switching and dimming lights by voice.** See [Jenny](jenny.md#switch-the-lights).
+- **A home hub** with a dashboard, live fleet values, music, holiday colours and a nightly encrypted backup. See [home automation](future-integrations.md#home-automation-control).
 - **[RJ45 client link](https://github.com/cy-studios-redleaf/rj45-client-link):** the cable rescue procedure, published as its own guide.
 - **Cable-first Wi-Fi rule** on two wired machines (real cable pull still to be tested).
 
@@ -26,7 +27,9 @@ Details and limits: [current status](current-status.md).
 - **Clearer notification wording** and one daily summary.
 - **Golden master laptop fleet:** reconditioned Dell laptops stamped from one image and one idempotent install script.
 - **[Jenny](jenny.md) answering to "Jenny" or "Seravo":** needs a trained listening model for each name.
-- **Jenny with Home Assistant:** reloading a lost link works. Next, a short list of approved actions such as lights.
+- **Jenny with Home Assistant:** reloading a lost link and switching lights both work. Next, she becomes an assistant inside the home hub, so the phone's own assistant button can reach her.
+- **The home hub on the phone:** a private address works; sign-in, widgets, notifications and an app lock come next.
+- **More devices in the home hub:** outdoor colour lights and plugs, thermostat, cameras and the television. Each is waiting for its maker's sign-in or a safe network route.
 - **Remote desktop access** to clients, with a LAN-first, mesh-fallback path.
 - **IoT onboarding:** fixing join problems on one segment.
 

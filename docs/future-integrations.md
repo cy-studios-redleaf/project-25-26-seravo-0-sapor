@@ -91,6 +91,10 @@ The author workspace and the other nodes would sit under one identity and access
 
 - **What.** Home Assistant, a local home-automation hub, brings lights, plugs, thermostat and sensors under one roof.
 - **Fit.** The hub sits on its own isolated segment. Seravo-0 first watches it (is it up, are its devices joining and rejoining). Control comes from a short list of allowed actions, with human approval for anything consequential. [Lights by voice](jenny.md#switch-the-lights) came first and run today. The rest is planned.
+- **Running today.** A dashboard for the house, the fleet and the satellite link; a message hub and a music server beside it; and an encrypted backup every night, copied to another machine.
+- **Reaching it from a phone.** The hub is published only inside the private mesh, with a proper certificate. Named personal devices may open it, and nothing is open to the internet.
+- **Holiday colours.** At sunset the hub looks up the date. On a holiday it paints the outdoor lights in that day's colours; on other days it leaves them alone. They go off at a set bedtime, and a dashboard menu can choose a look at any time. Built, but not yet run on a real colour light.
+- **Next: camera triggers.** Movement at a door could light the path. This waits for the cameras to be linked.
 - **Likely first uses.** Scenes and schedules, alerts that combine network and device state, and a status view on a wall or tablet display.
 - **Open.** Which devices are controllable, which protocols, and what the AI may do without asking.
 

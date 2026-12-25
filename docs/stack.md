@@ -39,7 +39,7 @@ Product names and categories only. Versions, configurations, hostnames and ports
 - **LiteLLM:** router between tools and models.
 - **Open WebUI:** chat front end for local models.
 - **Cloud assistants:** Claude, Gemini, Microsoft Copilot and GitHub Copilot, in that order of preference; Codex and Continue have also been used.
-- **Home Assistant:** running privately; linking it to the voice assistant is planned.
+- **Home Assistant:** the home hub, running privately with **Mosquitto** (messages) and **Music Assistant** (music). The voice assistant can already switch lights and reload a lost link through it.
 
 See [program-logic.md](program-logic.md) for how these pieces connect.
 
