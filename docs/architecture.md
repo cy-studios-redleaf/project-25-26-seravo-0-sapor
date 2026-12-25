@@ -4,6 +4,12 @@ For what runs now, see [current status](current-status.md).
 
 **Target architecture, not deployment evidence.** The public [starter kit](../starter-kit/README.md) implements a smaller local/fleet subset. Its [project monitor](monitoring-and-protection.md#local-project-maintenance) checks local files and reviewed evidence; it does not deploy or directly observe the layers below.
 
+## The long-term design
+
+![The long-term design, including machines that are only planned](diagrams/target-picture.svg)
+
+The machines that run now are on the [title page](../README.md#meet-the-fleet).
+
 ## Layers
 
 | Layer | Purpose | Roles involved |

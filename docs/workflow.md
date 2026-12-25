@@ -1,14 +1,6 @@
 # Workflow: from copy-paste to Ctrl-S to VS Code
 
-```mermaid
-flowchart LR
-    Save["Saved chat or note"] --> Box["Ingress folder"]
-    Box --> Arch["Archive<br/>(nothing overwritten)"]
-    Arch --> Screen{"Personal or secret?"}
-    Screen -->|yes| Out["Kept out of the index"]
-    Screen -->|no| Idx["Searchable index<br/>(updated hourly)"]
-    Idx --> Ans["Local model answers<br/>(information only)"]
-```
+![From a saved chat to an answer](diagrams/ingest.svg)
 
 In the private deployment, archived chats are now indexed automatically. "Learned" means searchable, not that a model was retrained.
 

@@ -97,45 +97,7 @@ Hardware identities, addresses and segment IDs `[REDACTED]`. Work in progress he
 
 ## How the clients interact
 
-```mermaid
-flowchart TB
-    subgraph Approve["Approval"]
-        Mobile["Mobile approvers"]
-    end
-    subgraph Core["Core"]
-        Brain["AI orchestrator<br/>Seravo-0"]
-        Vault["Long-term archivist"]
-        Hands["Local repair model"]
-    end
-    subgraph Edge["Edge"]
-        Scout["Edge scout / console"]
-        Medic["Mobile medic client"]
-        Hub["Windows hub<br/>voice and local model"]
-        Portable["Portable router"]
-        Backup["Backup portable router<br/>+ cellular hotspot (planned)"]
-    end
-    subgraph Net["Network"]
-        Ctl["Controller"]
-        GW["router + switch + APs"]
-        IoT["IoT sandbox segments"]
-    end
-    Scout -- Ingress drop folder --> Vault
-    Medic -- telemetry --> Brain
-    Hub -- health --> Brain
-    Hub -- looks up notes --> Vault
-    GW -- mirror port copy --> Brain
-    Brain -- poll, read-only --> Ctl
-    Hub -. relay if direct path fails .-> Ctl
-    Ctl --- GW --- IoT
-    Portable --- GW
-    Backup -. standby uplink, planned .-> GW
-    Brain -- bounded repair requests --> Hands
-    Brain -- logs, audits --> Vault
-    Brain -- approve / deny request --> Mobile
-    Mobile -- decision --> Brain
-    Brain -- push approved scripts --> Scout
-    Brain -- wake / heal --> Medic
-```
+The [title page](../README.md#meet-the-fleet) shows how the machines connect today, and [architecture](architecture.md#the-long-term-design) adds the planned ones.
 
 ### Interaction rules in plain language
 - **Hub and spoke.** Edge clients run a small reporting agent with no local LLM. They report to the orchestrator and take approved work from it.

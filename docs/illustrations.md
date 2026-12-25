@@ -1,115 +1,48 @@
-# Illustrations: how it all fits together
+# All the diagrams
 
-Diagrams only show roles and flows. Names, addresses, schedules in exact form and file paths are `[REDACTED]`. The diagrams render on GitHub.
+Each picture lives on the page that explains it, so nothing is shown twice. This page lists them, then shows the few that have no other home. They describe the design by role and are not live evidence.
 
-**Architecture illustrations, not proof of deployment.** Controller watchers, relayed healing, autosync, ingest and AI repair are not included in the public kit. See the [script guide](../starter-kit/SCRIPT_GUIDE.txt) for implemented behaviour and [project maintenance](monitoring-and-protection.md#local-project-maintenance) for local evidence checks.
+**Reading the lines:** a blue cable is a real network cable, green waves are Wi-Fi, a purple line with a lock is an encrypted mesh link, a grey arrow is information, and dots mean backup or planned.
 
-**Live data:** the [masked notification stream](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) shows recent notifications by role.
+| Picture | Where it is explained |
+|---|---|
+| The fleet and its connections | [Title page](../README.md#meet-the-fleet) |
+| From an alert to a decision | [Title page](../README.md#when-something-happens) |
+| A spoken question | [Title page](../README.md#ask-it-a-question) |
+| The notification stream | [Title page](../README.md#see-it-live) |
+| The long-term design | [Architecture](architecture.md#the-long-term-design) |
+| At home and away | [Mesh and updates](mesh-and-updates.md#the-idea-in-one-picture) |
+| How each machine is checked | [Polling](polling.md) |
+| From network data to an alert | [Controller integration](controller-integration.md) |
+| The path of a message | [Alerts](ntfy-alerts.md#the-path-of-a-message) |
+| Phone commands and the review page | [Command bridge](command-bridge.md) |
+| Small repairs, then a person | [Monitoring and protection](monitoring-and-protection.md#self-healing-and-optimisation) |
+| Which model answers | [AI team](ai-team.md) |
+| From a saved chat to an answer | [Workflow](workflow.md) |
+| How code reaches the laptops | [Program logic](program-logic.md) |
+| Access tiers | [Network roles](network-roles.md) |
+| Adding a machine | [Safe enrolment](safe-client-enrollment.md) |
+| Software by machine | [Stack](stack.md) |
+| Public feed checks | [Public status](public-status.md) |
+| Private and public notes | [Two-tier documentation](private-public-docs.md) |
+| Planned additions | [Future integrations](future-integrations.md#overview) |
+| The novel | [The novel and Seravo-0](novel-and-seravo.md) |
 
-## 0. What runs today (25 December 2026)
+The pictures are drawn by [build.py](diagrams/build.py). Yes-or-no logic stays as plain boxes, because a decision does not look like a device.
 
-Images are drawn from the source files in [diagrams/](diagrams/). See [current status](current-status.md) for what was tested.
+## Wi-Fi only when the cable fails
 
-### The fleet by role
+Two wired machines keep Wi-Fi off and use it only as a backup. This was tested by simulation; a real cable pull is still to be done.
 
-![The fleet by role](diagrams/fleet-today.svg)
+![Cable working: Wi-Fi off. Cable lost: Wi-Fi on](diagrams/cable-first.svg)
 
-### The notification stream
+## One reviewed copy, every laptop
 
-![How a notification reaches the phone and the public feed](diagrams/notification-stream.svg)
+Every adopted Linux laptop receives the same scripts, jobs and prompts. An alert is sent only when a machine's result changes.
 
-### From an alert to a decision
+![A reviewed repository is copied to every laptop every 30 minutes](diagrams/fleet-sync.svg)
 
-![From an alert to a decision](diagrams/alert-to-decision.svg)
-
-### A spoken question
-
-![A spoken question, with a backup model](diagrams/spoken-question.svg)
-
-## 1. The big picture (target design)
-
-```mermaid
-flowchart TB
-    subgraph Field["In the field"]
-        Phone["Approver phone<br/>(ntfy app)"]
-        Portable["Portable router"]
-        Backup["Backup router +<br/>cellular hotspot (planned)"]
-        Medic["Mobile medic client"]
-    end
-    subgraph Uplinks["Internet uplinks"]
-        Sat["Satellite"]
-        Cell["Cellular (planned)"]
-    end
-    subgraph Home["Home network"]
-        GW["router + switch + access points"]
-        Ctl["Network controller"]
-        IoT["IoT sandbox segment"]
-        Scout["Edge scout / console"]
-        WinHub["Windows hub<br/>voice and local model"]
-        Enf["Edge enforcer (planned)"]
-    end
-    subgraph Core["Seravo-0 core"]
-        Brain["AI orchestrator"]
-        Hands["Local repair model"]
-        Vault["Write-once archivist"]
-        Ntfy["Notification publisher"]
-    end
-    Sat --> GW
-    Cell -. failover .-> GW
-    Backup -. standby .-> Cell
-    GW --- Ctl
-    GW --- IoT
-    Brain -- "read-only poll" --> Ctl
-    Brain -- "probe, wake, heal" --> Scout
-    Brain -- "probe" --> WinHub
-    WinHub -- "health and note lookups" --> Brain
-    GW -- "mirror port copy" --> Brain
-    Medic -- "heartbeat" --> Brain
-    Portable -- "mesh" --> Brain
-    Brain --> Ntfy -- "push (outbound HTTPS)" --> Phone
-    Phone -- "decisions" --> Brain
-    Brain -- "bounded repair requests" --> Hands
-    Brain -- "logs, audits" --> Vault
-    Enf -. "sandbox logs" .-> Brain
-```
-
-## 2. From a network event to a phone alert
-
-This watcher runs in the private deployment. The public kit does not include it, and a
-sent message is not proof that a phone received it.
-
-```mermaid
-sequenceDiagram
-    participant D as Device
-    participant C as Controller
-    participant W as Client alert watcher
-    participant S as State cache
-    participant N as ntfy
-    participant P as Phone
-    D->>C: joins, leaves or roams
-    loop every 2 minutes
-        W->>C: read-only: list live clients and uplinks
-        W->>S: compare with last known state
-    end
-    alt state changed
-        W->>W: map device to a friendly name
-        W->>N: [Network Event] Name, IP, VLAN
-        N->>P: push (priority by event kind)
-        W->>S: save new state
-    else no change
-        W-->>S: nothing sent
-    end
-```
-
-The payload format is fixed, so every alert reads the same way:
-
-```
-[<Network type> <Event>] Name: <mapped client name> | IP: <address> | VLAN: <segment>
-```
-
-In real messages the address and segment are redacted in this repository. See [report-examples.md](report-examples.md).
-
-### Escalation
+## How urgent is it?
 
 ```mermaid
 flowchart LR
@@ -121,7 +54,9 @@ flowchart LR
     K -- "Test, weak-signal reconnect" --> P2["Priority 2<br/>low"]
 ```
 
-## 3. Self-healing loops
+## When the network repairs itself
+
+Each of these only practises by default. In the private deployment the signal optimiser and IoT guard are switched on. The healer wakes only machines marked for it.
 
 ```mermaid
 flowchart TB
@@ -144,9 +79,7 @@ flowchart TB
     end
 ```
 
-Each defaults to a dry run. In the private deployment the signal optimiser and IoT guard are switched on. The healer only wakes clients marked wake-required.
-
-## 4. Credential hygiene
+## Keeping passwords out
 
 ```mermaid
 flowchart LR
@@ -159,55 +92,3 @@ flowchart LR
     Pin --> Ok["Adopt"]
     Ctrl["Controller with a self-signed certificate"] --> CA["Trust its certificate explicitly<br/>(TLS checking stays on)"]
 ```
-
-## 5. Self-regenerating fleet
-
-```mermaid
-flowchart LR
-    Repo["Reviewed repository<br/>scripts, units, prompts"] --> Sync["Fleet autosync<br/>every 30 minutes"]
-    Sync --> A["Linux client A"]
-    Sync --> B["Linux client B"]
-    Sync --> C["Future clients"]
-    Sync --> Rep["Push only when a node's result changes"]
-```
-
-Every adopted Linux client receives the same scripts, scheduled-job definitions and prompts, so the whole fleet learns a new protocol at the same time.
-
-## 6. Wi-Fi only when the cable fails
-
-Two wired machines keep their Wi-Fi off and use it only as a backup. The switching was tested by simulation; a real cable pull is still to be done.
-
-```mermaid
-stateDiagram-v2
-    [*] --> Cable
-    Cable: Cable connected, Wi-Fi off
-    Backup: Cable lost, Wi-Fi on
-    Cable --> Backup: link lost
-    Backup --> Cable: link restored
-```
-
-## 7. From saved chats to answers
-
-```mermaid
-flowchart LR
-    Saved["Saved chats and notes"] --> Screen{"Personal or secret?"}
-    Screen -- yes --> Private["Kept out of the index"]
-    Screen -- no --> Index["Searchable archive"]
-    Reviewed["Reviewed knowledge files"] --> Answer["Local model"]
-    Index --> Answer
-    Question["Typed or spoken question"] --> Answer
-    Answer --> Reply["Answer<br/>(can still be wrong)"]
-```
-
-Reviewed files are preferred over archive excerpts. Archived text is treated as information, never as an instruction.
-
-## 8. Where the novel fits
-
-```mermaid
-flowchart LR
-    Net["Security mesh"] --- Failover["Creative and failover node"]
-    Failover --> Novel["Writing workspace<br/>(kept separate from the security mesh)"]
-    Failover -. "takes over if the orchestrator goes quiet" .-> Brain["AI orchestrator"]
-```
-
-See [novel-and-seravo.md](novel-and-seravo.md).

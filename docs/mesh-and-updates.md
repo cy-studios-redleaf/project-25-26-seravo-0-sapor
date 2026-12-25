@@ -8,38 +8,7 @@ These labels describe historical/private-system reports, not a fresh live audit.
 
 ## The idea in one picture
 
-```mermaid
-flowchart LR
-    subgraph Home["Home site (local network)"]
-        Hub["AI orchestrator<br/>(always on, advertises<br/>the home network)"]
-        Win["Windows hub"]
-        Router["Router and switch"]
-        Local["Wired and Wi-Fi clients"]
-        Hub --- Router
-        Win --- Router
-        Local --- Router
-    end
-    subgraph Mesh["Encrypted mesh overlay"]
-        Coord["Coordination service<br/>(introduces peers, carries no traffic)"]
-        Relay["Relay<br/>(only when no direct path exists)"]
-    end
-    subgraph Away["Off-site"]
-        Laptop["Roaming laptop"]
-        Phone["Phone and tablet"]
-        Portable["Portable router<br/>(intermittent)"]
-        Site2["Second site<br/>(planned)"]
-    end
-    Hub -. "mesh" .- Coord
-    Win -. "mesh" .- Coord
-    Laptop -. "mesh" .- Coord
-    Phone -. "mesh" .- Coord
-    Portable -. "mesh" .- Coord
-    Site2 -. "mesh" .- Coord
-    Laptop == "direct encrypted tunnel" ==> Hub
-    Phone == "direct encrypted tunnel" ==> Hub
-    Portable == "direct or relayed" ==> Relay
-    Relay == "relayed tunnel" ==> Hub
-```
+![The fleet at home and away, joined by encrypted links](diagrams/mesh.svg)
 
 The coordination service only introduces machines to each other. Traffic flows machine to machine in encrypted tunnels, and goes through a relay only when a direct path is impossible (for example, two machines behind strict networks).
 

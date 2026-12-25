@@ -19,13 +19,7 @@ Several assistants and models contributed. Each has a written scope, and none ma
 
 The orchestrator has no graphics card; the Windows hub has a small one. In a December 2026 test the hub read a prompt about 100 times faster, while both wrote answers at a similar speed. Long prompts therefore go to the hub, and the orchestrator's model is kept for short prompts, slow background reviews and as a backup.
 
-```mermaid
-flowchart LR
-    Q["Spoken question"] --> Hub["Hub model<br/>(full prompt with fleet notes)"]
-    Hub -. "hub model unavailable" .-> Small["Small backup model on the orchestrator<br/>(short prompt, general questions only)"]
-    Jobs["Scheduled status reviews"] --> Hub
-    Jobs --> Slow["Orchestrator model<br/>(longer time limit)"]
-```
+![Which local model answers, and which one steps in](diagrams/model-sharing.svg)
 
 ## Handoff rules
 1. Exchange configuration as standard, minified JSON.

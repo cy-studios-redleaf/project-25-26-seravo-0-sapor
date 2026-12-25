@@ -4,10 +4,7 @@ Maintenance now has a [read-only local repository/evidence checker](monitoring-a
 
 Status per client is in [fleet-clients.md](fleet-clients.md). This page groups what is still to build.
 
-```mermaid
-flowchart LR
-    A["1. Core<br/>systems, clients, security"] --> B["2. Services people use<br/>voice, Home Assistant, reports"] --> C["3. Future goals<br/>spoken commands, automation"]
-```
+The order of work is on the [title page](../README.md#what-is-real-and-what-is-next): a safe core, then services people use, then future goals.
 
 Work follows this order.
 

@@ -63,7 +63,7 @@ def evaluate(config, evidence, revision, docs, now):
             or not isinstance(required, list) or not required
             or any(not isinstance(x, str) or not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", x) for x in required)
             or len(set(required)) != len(required) or not isinstance(connectors, dict)
-            or not {"ntfy", "rave"} <= connectors.keys()):
+            or not {"ntfy", "router-controller"} <= connectors.keys()):
         raise ValueError("invalid monitoring configuration")
     checks = evidence.get("checks", {})
     reviews = evidence.get("docs", {})
@@ -109,7 +109,7 @@ def evaluate(config, evidence, revision, docs, now):
         if not isinstance(prerequisites, dict):
             raise ValueError("invalid prerequisites")
         missing = [gate for gate in GATES if prerequisites.get(gate) is not True]
-        if status in ("implemented", "verified") and (not policy["implemented"] or name == "rave"):
+        if status in ("implemented", "verified") and (not policy["implemented"] or name == "router-controller"):
             status = "blocked"
             missing = sorted(set(missing) | {"interface", "verification"})
         if status == "verified" and (missing or record.get("revision") != revision

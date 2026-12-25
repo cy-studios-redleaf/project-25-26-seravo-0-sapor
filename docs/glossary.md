@@ -25,3 +25,6 @@
 | Wake word | The phrase that makes the voice device start listening. |
 | Failover | Switching to a standby path, such as a cellular uplink, when the main one fails. |
 | Host-key pinning | Verifying a machine's SSH fingerprint out of band before trusting it. |
+| Workbook | The spreadsheet that describes a fleet for the starter kit. |
+| /// | Signal was here. |
+| ○ | The simplest mark carries the most weight. `[REDACTED: story context]` |

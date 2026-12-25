@@ -23,13 +23,13 @@ The project checker uses a fixed local Git inventory command, not input-defined
 shell commands. It cannot run tests, models, repairs or external connectors.
 
 Connector documentation:
-  ../docs/monitoring-and-protection.md#connectors-and-rave
+  ../docs/monitoring-and-protection.md#controller-connector
   ../docs/controller-integration.md
   ../docs/future-integrations.md
   ../docs/ntfy-alerts.md
-  README.md and ../README.md#repository-maintenance-conditions
+  README.md and ../CONTRIBUTING.md#repository-maintenance-conditions
 
-Rave is PLANNED / DISABLED: no verified connector was found. Missing prerequisites:
+The controller adapter is PLANNED / DISABLED: no verified connector was found. Missing prerequisites:
   Interface: exact product/version, documented local API/CLI/export and schemas,
              read-only operations, transport, timeout and freshness semantics.
   Authentication: method, read-only scopes/account, private credential source,
@@ -104,7 +104,7 @@ fleetctl.py — standard-library adopter and owned-file lifecycle
     also needs ssh-keyscan/ssh-keygen, independent trusted fingerprint evidence,
     remote Python and user systemd.
   Limits: checksum integrity is not source authenticity. No backup, automatic
-    upgrades/merges, heartbeat transport, controller/Rave connector, live WoL,
+    upgrades/merges, heartbeat transport, controller connector, live WoL,
     AI dispatch or unattended deployment. Status is file integrity, not live
     health/lifecycle evidence. Preserve original settings for uninstall and
     separately review retained private/modified data; never recursively delete.
@@ -343,11 +343,11 @@ src/project_monitor.py — read-only local repository/evidence assessment
                  An ignored config/maintenance.json private copy is optional;
                  --config must select it explicitly (including in the unit).
                  Default remains config/maintenance.example.json.
-  Limits: it does not itself execute tests or generate evidence. Rave is
+  Limits: it does not itself execute tests or generate evidence. The controller is
           blocked from implemented/verified status; planned connectors remain
           attention, not evidence of an operational integration.
-          Sorted summary connector-1 is ntfy, connector-2 is Rave under the
-          example policy. Rave planned means exit 1 and no daily ALL GREEN.
+          Sorted summary connector-1 is ntfy, connector-2 is the controller under the
+          example policy. A planned controller means exit 1 and no daily ALL GREEN.
   Evidence authoring: deliberately import snapshot(repo) to obtain the current
           fingerprint and candidate Markdown hashes. Review each document
           before manually approving its hash in evidence.docs. Run existing
@@ -384,6 +384,31 @@ src/daily_status.py — combine hub metrics, fleet state and project status
           capacity, run AI analysis or inspect every systemd job.
   Unit: fleet-daily.timer at 07:10 local time when manually enabled.
 
+demo.py — a pretend fleet, one night
+  Inputs: none; invented machines and probe results. --fast removes pauses.
+  Outputs: text only. No network, no files, no notifications.
+  Blocks: night feeds invented results to fleet_poll.poll_once, so the alert
+          decisions shown are the real ones; main prints them.
+  Limits: not evidence about any real machine. It is not installed by fleetctl.
+
+workbook.py — spreadsheet to settings, or to a brief
+  Inputs: an .xlsx copy of fleet-workbook.xlsx (Settings and Machines sheets;
+          Roles feeds the drop-down lists). A machine may have many roles.
+  Actions: build writes config/fleet.env and config/fleet_manifest.json, mode
+           0600, and refuses to overwrite without --replace; brief prints a
+           shareable description; new writes a blank workbook.
+  Blocks: blank/write_blank create the workbook with text-only entry cells;
+          read/load parse cells as data and never evaluate formulas; convert
+          lists every mistake by row,
+          needs exactly one Hub and leaves it out of the watched machines; build applies fleetctl.validate_runtime;
+          masked/brief leave out names, addresses, topic and network name.
+  Side effects: build writes files. Nothing is sent, probed or installed.
+  Limits: masking cannot recognise every private detail in free text. A person
+          must read the brief before sharing it.
+
+../docs/diagrams/build.py — draws the documentation pictures
+  Inputs: the DIAGRAMS table in the script. Outputs: one .svg for each entry.
+
 PYTHON TEST SCRIPTS
 ===================
 
@@ -395,6 +420,13 @@ with real credentials or fleet addresses.
 The existing src-runtime test suites use TEST_DIR = Path(tempfile.gettempdir()), normally
 /tmp on Linux, not the repository's tests directory; TemporaryDirectory handles
 cleanup. "Test-local" below means scoped to the test, not stored beside its source.
+
+tests/test_demo.py
+  Blocks: alerts only on changes; proves no socket and no file write is used.
+
+tests/test_workbook.py
+  Blocks: shipped workbook matches the script; private file modes; every mistake
+          reported; brief leaves private values out; bad files refused.
 
 tests/test_fleetctl.py
   Blocks: FleetctlTests exercise settings/init, manifest dry-run, unsafe inputs,
@@ -486,7 +518,7 @@ MAINTENANCE REMINDER
 ====================
 After any script change, compare this inventory and block descriptions with the
 actual source. Update schema/CLI/timer examples together. Follow the root
-../README.md#repository-maintenance-conditions and the local maintenance contract
+../CONTRIBUTING.md#repository-maintenance-conditions and the local maintenance contract
 at ../docs/monitoring-and-protection.md#local-project-maintenance; approve
 documentation SHA256 only after review. Re-scan staged/current public Markdown
 for each publish cycle, including previously approved files. If privacy checks

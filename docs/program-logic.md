@@ -40,14 +40,7 @@ These sources are integration targets, not proof of coverage. The public kit dir
 
 The hand-off format is fixed: minified JSON, absolute paths, labelled code blocks, a full stack trace for failures, and the acting agent named in every log line. See [ai-team.md](ai-team.md).
 
-```mermaid
-flowchart LR
-    Cloud["Cloud assistants<br/>(advice and drafts)"] --> Check["Tests and review"]
-    Check --> Repo["Reviewed repository"]
-    Fail["Failed job"] --> Queue["Bounded repair queue"] --> Local["Local code model"]
-    Local --> Check
-    Repo -->|every 30 minutes| Clients["Linux clients"]
-```
+![How code is reviewed before it reaches the laptops](diagrams/repair-pipeline.svg)
 
 **Cloud and local.** Cloud models are used today for hard reasoning, code review and drafting infrastructure code. Local inference (Ollama) runs on the orchestrator and the Windows hub, and a local vector store backs retrieval from past incidents, the fleet standards and archived notes. The direction is more local, less cloud. See [principles.md](principles.md).
 

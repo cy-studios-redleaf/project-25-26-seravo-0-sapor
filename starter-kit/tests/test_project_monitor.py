@@ -23,7 +23,7 @@ class ProjectMonitorTests(unittest.TestCase):
         self.config = {
             "max_age_seconds": 3600,
             "required_checks": ["tests", "lint"],
-            "connectors": {"rave": {"implemented": False}, "ntfy": {"implemented": True}},
+            "connectors": {"router-controller": {"implemented": False}, "ntfy": {"implemented": True}},
         }
         self.docs = {"README.md": "b" * 64}
         self.evidence = {
@@ -39,7 +39,7 @@ class ProjectMonitorTests(unittest.TestCase):
                     "checked_at": NOW - 60,
                     "prerequisites": dict.fromkeys(project_monitor.GATES, True),
                 }
-                for name in ("rave", "ntfy")
+                for name in ("router-controller", "ntfy")
             },
         }
 
@@ -58,12 +58,12 @@ class ProjectMonitorTests(unittest.TestCase):
         self.assertEqual(result["documentation_review_count"], 0)
         self.assertEqual(result["connectors"][0]["status"], "verified")
 
-    def test_rave_never_verified_even_if_policy_claims_implementation(self):
+    def test_controller_never_verified_even_if_policy_claims_implementation(self):
         for implemented in (False, True):
             for lifecycle in ("implemented", "verified"):
                 with self.subTest(implemented=implemented, lifecycle=lifecycle):
-                    self.config["connectors"]["rave"]["implemented"] = implemented
-                    self.evidence["connectors"]["rave"]["status"] = lifecycle
+                    self.config["connectors"]["router-controller"]["implemented"] = implemented
+                    self.evidence["connectors"]["router-controller"]["status"] = lifecycle
                     result = self.evaluate()
                     self.assertEqual(result["health"], "attention")
                     self.assertEqual(result["connectors"][1]["status"], "blocked")
@@ -181,8 +181,8 @@ class ProjectMonitorTests(unittest.TestCase):
                 self.assertTrue(attention)
                 self.assertNotIn("Project: healthy", text)
 
-    def test_configuration_requires_both_notification_and_rave_connectors(self):
-        for missing in ("ntfy", "rave"):
+    def test_configuration_requires_both_notification_and_controller_connectors(self):
+        for missing in ("ntfy", "router-controller"):
             with self.subTest(missing=missing):
                 config = copy.deepcopy(self.config)
                 del config["connectors"][missing]
@@ -369,8 +369,8 @@ class ProjectMonitorTests(unittest.TestCase):
         config = self.write("config.json", self.config)
         for section, value in (
             ("checks", []), ("docs", []), ("connectors", []),
-            ("connectors", {"rave": {"status": PRIVATE}}),
-            ("connectors", {"rave": {"prerequisites": []}}),
+            ("connectors", {"router-controller": {"status": PRIVATE}}),
+            ("connectors", {"router-controller": {"prerequisites": []}}),
         ):
             with self.subTest(section=section, value=value):
                 evidence = copy.deepcopy(self.evidence)
@@ -388,8 +388,8 @@ class ProjectMonitorTests(unittest.TestCase):
             )
         self.assertEqual(result["health"], "invalid")
 
-    def test_summary_reports_counts_and_rave_prerequisites(self):
-        self.evidence["connectors"]["rave"]["prerequisites"]["approval"] = False
+    def test_summary_reports_counts_and_controller_prerequisites(self):
+        self.evidence["connectors"]["router-controller"]["prerequisites"]["approval"] = False
         text, attention = project_monitor.summary(
             self.write("status.json", self.evaluate()), now=NOW
         )

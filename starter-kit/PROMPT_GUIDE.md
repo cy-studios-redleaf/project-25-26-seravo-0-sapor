@@ -4,7 +4,7 @@ How to use an AI assistant (Claude, ChatGPT, Copilot, a local model through Aide
 
 Before you start, fill in [INFORMATION_CHECKLIST.md](INFORMATION_CHECKLIST.md).
 
-For each change, follow the root [repository maintenance conditions](../README.md#repository-maintenance-conditions), including upstream/downstream connector compatibility, affected report conditions and documentation review before publishing.
+For each change, follow the root [repository maintenance conditions](../CONTRIBUTING.md#repository-maintenance-conditions), including upstream/downstream connector compatibility, affected report conditions and documentation review before publishing.
 
 ## Golden rules
 

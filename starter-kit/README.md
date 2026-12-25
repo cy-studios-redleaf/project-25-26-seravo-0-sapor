@@ -1,37 +1,74 @@
 # Fleet starter kit
 
-A small, tested, standard-library-only toolkit that reproduces the core loop of the Seravo-0 network on your own hardware:
+**Your phone hears about it when a machine at home goes quiet.** One message when it drops, one when it returns, and silence the rest of the time.
 
-- **Poll** every machine you care about and find it by hardware identity first.
-- **Alert your phone** through [ntfy](https://ntfy.sh), on state changes only.
-- **Report** once a day, in the same style as the real project.
-- **Wake** machines that are allowed to be woken (dry-run by default).
-- **Heartbeat** from each client so silence gets noticed.
-- **Assess project maintenance** from tracked documentation hashes and reviewed local evidence, without running ingested commands or external connectors.
-- **Maintain two documentation tiers** with [local staged exports](../docs/private-public-docs.md),
-  human-vetted public Markdown and an owner-only Seravo-0 knowledge index. No automatic
-  model connection, commit or public upload is performed.
+It is plain Python for Linux, with nothing else to install, no account and no AI required.
 
-It does not include any AI model, network controller integration or the author's real configuration. Start with the [safe adopter workflow](#safe-adopter-workflow) and [INFORMATION_CHECKLIST.md](INFORMATION_CHECKLIST.md), then use [PROMPT_GUIDE.md](PROMPT_GUIDE.md) to review adaptations with an assistant.
+## See it work first
 
-**Not deployment proof:** installed units, a matching documentation hash and a configured connector entry do not establish live service health. Missing, invalid or stale required evidence yields `ATTENTION` and a nonzero project-check exit. The controller adapter remains planned/disabled with no verified connector; see [project maintenance](../docs/monitoring-and-protection.md#controller-connector).
-
-Read [SCRIPT_GUIDE.txt](SCRIPT_GUIDE.txt) for every Python/shell script's blocks, inputs, outputs, prerequisites and side effects.
-
-```mermaid
-flowchart LR
-    Client["Each client<br/>heartbeat and pulse"] --> Hub["Hub<br/>fleet_poll.py"]
-    Hub --> State["State files"]
-    State --> Daily["daily_status.py"]
-    Hub -->|on change| Ntfy["ntfy (optional)"]
-    Daily --> Ntfy --> Phone["Your phone"]
-    Hub -.->|only with --apply| Wake["Wake-on-LAN"]
+```sh
+python3 demo.py
 ```
+
+This plays one bad night on a pretend fleet in about 20 seconds. The alerts are decided by the same code that watches real machines, and nothing touches your network:
+
+```
+02:15  🟢 hub  🟢 scout  🟢 medic  🔴 archivist
+       The backup box drops off the network.
+       📱 📡 NODE OFFLINE · archivist (Backup disk box)
+
+02:20  🟢 hub  🟢 scout  🟢 medic  🔴 archivist
+       Still down. You already know, so your phone stays silent.
+```
+
+## Set it up for real
+
+You need one Linux machine that is always on.
+
+1. **Copy** [fleet-workbook.xlsx](fleet-workbook.xlsx) to `my-fleet.xlsx` and fill it in, using Excel or LibreOffice. Git ignores your copy. **One machine can have several roles**, so a single strong computer can be the hub, the local AI and the media server. Mark exactly one machine as the hub.
+2. **Build** your settings. If something is wrong, it lists every row to fix:
+
+   ```sh
+   python3 workbook.py build my-fleet.xlsx
+   ```
+3. **Practise.** This checks your machines and prints alerts instead of sending them. The first run only learns what normal is, so run it, switch one machine off, and run it again:
+
+   ```sh
+   python3 src/fleet_poll.py --manifest config/fleet_manifest.json
+   ```
+4. **Go live.** Install the free [ntfy](https://ntfy.sh) app, subscribe to the topic saved in `config/fleet.env`, and add `--send` to the command above.
+5. **Leave it running** with a timer. The [safe adopter workflow](#safe-adopter-workflow) covers that and other machines.
+
+### Let an AI assistant help
+
+```sh
+python3 workbook.py brief my-fleet.xlsx
+```
+
+This prints a description you can paste into Claude, Gemini, Copilot or a model on your own computer. Machine names, addresses and your alert topic are left out or replaced with `[private]`. **Read it before you share it**, because it cannot recognise every private detail you type into the notes. Answers come back as changes to make in the workbook, so you stay in charge. It also asks the assistant to look at how your roles are shared out, using the memory and graphics card you listed.
+
+Do not upload the workbook itself to an online assistant.
+
+## How it fits together
+
+![How the starter kit fits together](../docs/diagrams/starter-kit.svg)
+
+- **Finds** each machine by its hardware address first, so a changed IP address does not confuse it.
+- **Alerts** only when something changes, with one reminder a day while a machine stays down.
+- **Notices silence** through a small health file from each client.
+- **Reports** once a day.
+- **Wakes** sleeping machines only if you marked them and asked for it.
+- **Checks its own project** and [keeps private and public notes apart](../docs/private-public-docs.md), if you want that.
+
+It does not include an AI model, a network controller link or the author's real settings. An installed kit is not proof that a machine is healthy; [monitoring and protection](../docs/monitoring-and-protection.md) explains what the reports can and cannot tell you.
 
 ## What is in the box
 
 ```
 README.md                    this file
+demo.py                      a pretend night, no setup and no network
+fleet-workbook.xlsx          the blank spreadsheet to copy and fill in
+workbook.py                  spreadsheet to settings, or to a brief for an AI assistant
 PROMPT_GUIDE.md              prompts to paste into an AI assistant, in order
 INFORMATION_CHECKLIST.md     the facts to gather before you prompt
 SCRIPT_GUIDE.txt             complete script/block and connector reference
@@ -135,7 +172,7 @@ Review `python3 fleetctl.py uninstall --userconfig state/x-adopter.json` first; 
    cd ~/fleet-kit && FLEET_ENV=config/fleet.env python3 src/ntfy_notify.py
    ```
    A test message should reach your phone. With no topic set, it prints instead of sending.
-5. **Edit `config/fleet_manifest.json`:** one entry per machine, by role. Find MAC addresses with `ip link` on each machine, or from your router's client list. The public `x.x.x.x`, `xx:xx:xx:xx:xx:xx` and `x-mesh-host` values are non-operational; replace them privately before use. Never run against the example inventory unchanged.
+5. **Fill in the machines:** use the [workbook](#set-it-up-for-real), or edit `config/fleet_manifest.json` by hand: one entry per machine, by role. Find MAC addresses with `ip link` on each machine, or from your router's client list. The public `x.x.x.x`, `xx:xx:xx:xx:xx:xx` and `x-mesh-host` values are non-operational; replace them privately before use. Never run against the example inventory unchanged.
 6. **Dry-run notification delivery during a real poll** (probes and writes local state, but sends no alert):
    ```
    python3 src/fleet_poll.py --manifest config/fleet_manifest.json
@@ -166,7 +203,7 @@ Review `python3 fleetctl.py uninstall --userconfig state/x-adopter.json` first; 
 
 ## Project maintenance (optional timer, manual activation)
 
-Use the [maintenance contract](../docs/monitoring-and-protection.md#local-project-maintenance) to configure `config/maintenance.json` from the public policy example. Review every tracked and non-ignored new Markdown file (including the [root README maintenance conditions](../README.md#repository-maintenance-conditions)) before approving its SHA256 in evidence `docs`. Add genuine, fresh evidence in ignored `state/maintenance_evidence.json` for all `required_checks`. Do not replace absent observations with sample successes.
+Use the [maintenance contract](../docs/monitoring-and-protection.md#local-project-maintenance) to configure `config/maintenance.json` from the public policy example. Review every tracked and non-ignored new Markdown file (including the [root README maintenance conditions](../CONTRIBUTING.md#repository-maintenance-conditions)) before approving its SHA256 in evidence `docs`. Add genuine, fresh evidence in ignored `state/maintenance_evidence.json` for all `required_checks`. Do not replace absent observations with sample successes.
 
 The private `config/maintenance.json` copy is ignored, not automatically loaded. The checker defaults to `config/maintenance.example.json`; select the private copy explicitly with `--config` and update the installed project service's arguments to match.
 

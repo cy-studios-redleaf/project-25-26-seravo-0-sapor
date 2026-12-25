@@ -3,15 +3,7 @@
 This is a reusable design reference, not a claim that arbitrary hardware or
 every network path has been provisioned and tested.
 
-```mermaid
-flowchart LR
-    New["New machine"] --> Key{"Host key verified<br/>independently?"}
-    Key -->|no| Stop["Stop"]
-    Key -->|yes| Code["Copy reviewed code only<br/>(no keys or identities)"]
-    Code --> Test["Test its assigned role"]
-    Test -->|pass| Adopt["Add to inventory<br/>and regular sync"]
-    Test -->|fail| Fix["Fix or roll back"]
-```
+![Adding a machine safely, one check at a time](diagrams/enrolment.svg)
 
 ## Trust and connectivity first
 

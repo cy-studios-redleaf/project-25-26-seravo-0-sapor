@@ -63,28 +63,7 @@ Before any probe or wake, the hub resolves the client:
 
 The design requires conflicted or unresolved clients to receive no work. The kit's resolver only chooses a reachable address in the order above; it does not authenticate a host or implement the broader conflict/adoption workflow. Wake-on-LAN is separate and opt-in, using the reviewed manifest.
 
-```mermaid
-sequenceDiagram
-    participant T as Timer
-    participant H as Hub (Seravo-0)
-    participant C as Network controller
-    participant N as Client node
-    participant P as Phone (ntfy)
-    T->>H: every 2 to 5 min
-    H->>C: read-only poll (clients, uplinks)
-    H->>H: diff against last state
-    H->>N: resolve by hardware identity, then probe
-    alt reachable
-        N-->>H: ok (channel: LAN or mesh)
-    else unreachable and wake-required
-        H->>N: Wake-on-LAN (LAN, then relay)
-        H->>P: push summary (recovered or still down)
-    else unreachable, not wake-required
-        H->>P: push "offline" once, reminder daily
-    end
-    N->>H: heartbeat file (5 min)
-    H->>P: push "online but not reporting" if silent
-```
+![How each machine is found, checked and reported](diagrams/polling.svg)
 
 ## Rules the pollers follow
 

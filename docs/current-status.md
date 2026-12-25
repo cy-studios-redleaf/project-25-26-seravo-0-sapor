@@ -7,7 +7,7 @@
 | Area | State | What was checked |
 |---|---|---|
 | Fleet monitoring and phone alerts | Running | Scheduled jobs run on the orchestrator. Alerts that cannot be delivered are kept and retried. |
-| Review page (Approve, Deny, Dismiss) | Running | A real press from a desktop browser was recorded. Phone and tablet presses are not yet verified. |
+| Review page (Approve, Deny, Dismiss) | Running | Real presses from a desktop browser and the phone were recorded. The tablet is not yet verified. |
 | Review queue | Running | Repeats are grouped: an old queue of 976 items became 95. |
 | Local knowledge | Running | The hub model passed all 14 questions in a small test set. |
 | Spoken questions | Running | Confirmed by the owner. The assistant can still invent reasons that are not in its notes. |
@@ -18,9 +18,7 @@
 
 ## How the parts fit today
 
-![The fleet by role](diagrams/fleet-today.svg)
-
-See also the [live notification stream](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) and [more diagrams](illustrations.md).
+The [title page](../README.md#meet-the-fleet) shows the fleet as it is connected today. See also the [live notification stream](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) and [more diagrams](illustrations.md).
 
 ## Lessons from this month
 

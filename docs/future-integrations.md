@@ -16,26 +16,7 @@ No verified controller connector was found. Do not infer a product, API or opera
 
 ## Overview
 
-```mermaid
-flowchart LR
-    S0["Seravo-0<br/>network guardian"] --- S1["Seravo-1 (planned)<br/>second LLM"]
-    Voice["Voice<br/>(questions work, commands planned)"] --> S0
-    Voice --> Ingest["Ingest queue and archive"]
-    Voice --> Author["Author workspace<br/>(creative node, planned)"]
-    Dir["Directory service<br/>(planned)"] -. access .-> Author
-    S0 --> HA["Home Assistant<br/>(running, link planned)"]
-    Media["Media services<br/>(planned)"] --> S0
-    Weather["Weather station<br/>(planned)"] --> HA
-    Lidar["LiDAR presence sensing<br/>(planned)"] --> HA
-    Solar["Solar, storage, utilities<br/>(planned)"] --> HA
-    Cctv["CCTV, local recording<br/>(planned)"] --> HA
-    HA --> Mobile["Mobile machines: robots, mower, drone<br/>(idea, approval and geofence first)"]
-    Lidar --> Mobile
-    Cctv --> Mobile
-    Weather --> Mobile
-    HA --> Phone["Approver phone<br/>(ntfy)"]
-    S0 --> Phone
-```
+![Planned additions around the home](diagrams/future.svg)
 
 ## Seravo-1: a second LLM
 
@@ -51,7 +32,7 @@ flowchart LR
 - **Ingest.** The transcript goes into the same ingest queue as a saved chat, is archived, and is indexed into the vector memory so spoken context can be recalled later.
 - **Voice out.** A local text-to-speech voice could read alerts or answers aloud.
 - **Safety.** A spoken command is treated like any other message: information, not an order. A voice cannot approve a consequential action. Approval stays on the approver's phone.
-- **Today.** A wake word starts a spoken question, and the answer is read aloud using reviewed notes. See the [spoken question diagram](illustrations.md#a-spoken-question).
+- **Today.** A wake word starts a spoken question, and the answer is read aloud using reviewed notes. See the [spoken question diagram](../README.md#ask-it-a-question).
 - **Open.** Phone and tablet access, spoken commands, and how the speaker is identified.
 
 ## Author workspace: voice-assisted story development

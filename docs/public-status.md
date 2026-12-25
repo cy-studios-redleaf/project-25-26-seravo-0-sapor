@@ -3,17 +3,7 @@
 The [tablet-friendly display](index.html) reads `status.json` once per minute.
 It does not connect to a private notification server or receive its credentials.
 
-```mermaid
-flowchart LR
-    Private["Private notifications"] --> Export["Private exporter<br/>(names become roles)"]
-    Export --> C1{"Exporter check"}
-    C1 -->|pass| Pub["Publisher<br/>(at most hourly)"]
-    C1 -->|fail| Drop["Withheld"]
-    Pub --> C2{"Schema check"}
-    C2 -->|pass| Site["Public page"]
-    C2 -->|fail| Keep["Previous snapshot kept"]
-    Site --> C3["Browser checks again"]
-```
+![Three checks before anything becomes public](diagrams/masked-feed.svg)
 
 The page may therefore be an hour old or more. If the publisher stops, the last snapshot stays up, so read the ages as "at snapshot time".
 

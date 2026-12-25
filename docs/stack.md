@@ -1,23 +1,6 @@
 # Operating systems and software
 
-```mermaid
-flowchart TB
-    subgraph Orch["Orchestrator: Pop!_OS"]
-        Timers["systemd timers"] --> Py["Python jobs"]
-        Py --> Ntfy["ntfy server"]
-        Oll["Ollama"]
-        Dock["Docker: chat front end,<br/>private Git server"]
-    end
-    subgraph Hub["Windows hub"]
-        Voice["Voice service"] --> Oll2["Ollama"]
-    end
-    subgraph Lap["Linux laptops"]
-        Pulse["Health pulse"]
-        HA["Home Assistant<br/>(on two laptops)"]
-    end
-    Pulse -->|over Tailscale| Ntfy
-    Py -->|controller API| Omada["TP-Link Omada"]
-```
+![What runs on which machine](diagrams/software-stack.svg)
 
 Product names and categories only. Versions, configurations, hostnames and ports are withheld on purpose.
 

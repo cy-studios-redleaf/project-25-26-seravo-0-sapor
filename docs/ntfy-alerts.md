@@ -35,17 +35,7 @@ Body:     markdown
 
 ## The path of a message
 
-```mermaid
-flowchart LR
-    Job["Monitor or client pulse"] --> Fmt["Shared formatter"]
-    Fmt --> Send{"Delivered?"}
-    Send -->|yes| Server["ntfy server"]
-    Send -->|no| Spool["Local queue"]
-    Spool -->|retry| Send
-    Server --> Phone["Phone and tablet"]
-    Server --> Review["Review queue<br/>(private deployment)"]
-    Server --> Public["Masked public feed<br/>(private deployment)"]
-```
+![The path of a message, with a local queue if sending fails](diagrams/message-path.svg)
 
 The private deployment runs its own ntfy server, reachable only over the encrypted overlay. Recent masked messages are on the [live notification stream](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/).
 
@@ -105,3 +95,49 @@ Three layers, from most to least frequent:
 ## Build your own
 
 The [starter kit](../starter-kit/README.md) contains a standard-library-only version of this publisher, with retries, spool, size cap, styles and a dry-run default.
+
+## What a machine says about itself
+
+Invented examples from the kit's [node_pulse.py](../starter-kit/src/node_pulse.py).
+
+**Illustrative daily node pulse** ([starter-kit/src/node_pulse.py](../starter-kit/src/node_pulse.py)):
+
+> **my-network · NODE PULSE · edge-scout-1** · priority 2 · 🩺 💻
+> ```
+> ## 🩺 NODE PULSE · edge-scout-1
+>
+> all clear
+>
+> - **Uptime** `12d 4h`
+> - **Load** `0.08 / 0.11 / 0.09` (4 CPUs)
+> - **Memory free** `61.3%`
+> - **Disk /** `42.0% used`
+> - **Docker** `3/3 running`
+> - **Overlay** `online, 6/7 peers`
+>
+> *my-network · edge-scout-1 · 2026-01-01 07:00 UTC*
+> ```
+
+**Something broke — one alert on the transition, not one per check:**
+
+> **my-network · NODE ALERT · edge-scout-1** · priority 4 · ⚠️ 💻
+> ```
+> ## ⚠️ NODE ALERT · edge-scout-1
+>
+> - disk / at 91.4% used
+> - systemd unit x-backup.service failed
+>
+> *my-network · edge-scout-1 · 2026-01-01 13:37 UTC*
+> ```
+
+**And one message when it is fixed:**
+
+> **my-network · NODE RECOVERED · edge-scout-1** · priority 3 · ✅ 💻
+> ```
+> ## ✅ NODE RECOVERED · edge-scout-1
+>
+> - resolved: disk / crossed its usage threshold
+> - resolved: systemd unit x-backup.service failed
+>
+> *my-network · edge-scout-1 · 2026-01-01 14:02 UTC*
+> ```

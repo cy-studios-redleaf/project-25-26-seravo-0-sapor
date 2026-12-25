@@ -35,16 +35,7 @@
 - **Fleet healer.** Watches the mesh peer list and sends a Wake-on-LAN packet when a critical node drops, with a cooldown to prevent alert fatigue.
 - **Fleet autosync.** Pushes the reviewed scripts, scheduled-job definitions and prompts to every adopted Linux client every 30 minutes, so the fleet learns new protocols together.
 
-```mermaid
-flowchart LR
-    Watch["Watchers<br/>(read-only)"] --> Kind{"What changed?"}
-    Kind -->|weak Wi-Fi or lost<br/>smart device| Nudge["Ask it to reconnect<br/>(limited retries)"]
-    Kind -->|sleeping machine<br/>marked for wake| Wake["Send wake signal<br/>(with cooldown)"]
-    Kind -->|anything else| Alert["Alert the owner"]
-    Nudge --> Alert
-    Wake --> Alert
-    Alert --> Decide["Owner decides"]
-```
+![Small repairs first, then a person](diagrams/healing.svg)
 
 Each tool defaults to a dry run. In the private deployment the signal optimiser and IoT guard are switched on. The mesh monitor only watches. Diagrams: [illustrations.md](illustrations.md).
 
@@ -254,4 +245,4 @@ Until all three are resolved, retain a disabled/planned connector entry and repo
 - Review the [script guide](../starter-kit/SCRIPT_GUIDE.txt) before invoking a script. Poll dry-runs still make probes and write state; the notifier can publish when configured; Wake-on-LAN changes require `--apply`.
 - Install units disabled by default. Inspect configuration and results before manual activation; only explicit adopter `deploy --apply --enable` requests entrypoint activation, and the legacy wrapper never enables units.
 - Share roles and sanitised summaries, not real addresses, MACs, hostnames, credentials, topic names or raw private evidence. Public identifying examples use non-operational x placeholders; functional protocol/bind/loopback constants and role labels are not identities.
-- Follow the root [repository maintenance conditions](../README.md#repository-maintenance-conditions) whenever scripts, requirements, evidence schema or documentation change.
+- Follow the root [repository maintenance conditions](../CONTRIBUTING.md#repository-maintenance-conditions) whenever scripts, requirements, evidence schema or documentation change.

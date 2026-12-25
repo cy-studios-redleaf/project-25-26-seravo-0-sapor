@@ -2,6 +2,8 @@
 
 Gather these before you prompt an AI assistant. Keep the answers in a private note. **Never paste passwords, keys, tokens or your real ntfy topic into a chat.** Use explicitly non-operational placeholders such as `x-topic`, `x-token`, `x.x.x.x` and `xx:xx:xx:xx:xx:xx`; add real values only to ignored private configuration. Role labels such as `edge-scout-1` are public pseudonyms, not real host identities.
 
+The [fleet workbook](README.md#set-it-up-for-real) has a place for the details the kit needs. This list covers the rest.
+
 ## 1. Your goal, in one sentence
 Example: "Tell my phone when a machine on my home network goes offline, and send me one summary each morning."
 

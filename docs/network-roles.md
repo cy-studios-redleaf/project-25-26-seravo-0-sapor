@@ -4,14 +4,7 @@ Status, hardware classes and interactions are in [fleet-clients.md](fleet-client
 
 Roles only. Devices, addresses and names are deliberately left out.
 
-```mermaid
-flowchart TB
-    T1["1. Unrestricted admin"] --> T2["2. Mobile admin"] --> T3["3. Portable bridge"] --> T4["4. Limited watch-only"]
-    Orch["Orchestrator and console"] -.- T1
-    App["Phone and tablet approvers"] -.- T2
-    Field["Portable router"] -.- T3
-    Watch["Smartwatch"] -.- T4
-```
+![The four access tiers, from most to least](diagrams/access-tiers.svg)
 
 The tiers are the intended design, from most to least access.
 

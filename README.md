@@ -2,330 +2,105 @@
 
 > **Who will save us in our final hour?**
 
-A private mesh network design with an AI at its centre. Seravo-0 is the intended local large language model (LLM) orchestrator. The goal is to watch the network, report what is observed and help protect it, with a human able to pause it, revoke it or require approval at any time.
+Most home networks are watched by nobody. Gadgets come and go, a laptop quietly stops backing up, the internet drops at 2 a.m., and you find out when something you need is already broken.
 
-**Where the project stands (25 December 2026):** see [current status](docs/current-status.md) for what runs in the private deployment, what has been tested, and what is still planned.
+This project puts a local AI, called **Seravo-0**, on watch. It checks the machines, tells one person's phone when something changes, and answers questions out loud. A person makes the decisions that matter.
 
-**Public implementation boundary.** The runnable [starter kit](starter-kit/README.md) provides fleet probes, heartbeat files, optional ntfy delivery, opt-in Wake-on-LAN and a read-only local project/evidence checker. The broader architecture and historical role/status descriptions below are not current deployment evidence. Installation leaves units disabled by default; only explicit adopter `deploy --apply --enable` requests activation (the legacy wrapper never enables). Installation does not provide external connectors or prove live service health. See [project maintenance](docs/monitoring-and-protection.md#local-project-maintenance) for fresh evidence requirements.
+**Try the idea now.** One command shows a pretend fleet having a bad night. It needs Python 3.9 or newer, and it never touches your network:
 
-## Live notification stream
+```sh
+git clone https://github.com/cy-studios-redleaf/project-25-26-seravo-0-sapor.git
+cd project-25-26-seravo-0-sapor/starter-kit
+python3 demo.py
+```
 
-[**Open the live stream**](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) · [feed data (JSON)](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/status.json) · [privacy rules](docs/public-status.md)
+Like it? Fill in [one spreadsheet](starter-kit/README.md#set-it-up-for-real) and watch your own machines.
+
+## Meet the fleet
+
+It is built from ordinary equipment: reconditioned laptops, a Windows machine, a phone and a tablet. Two machines stay on cable because everything else depends on them. The rest use Wi-Fi.
+
+![The machines and how they connect: two on network cable, the rest on Wi-Fi](docs/diagrams/fleet-today.svg)
+
+The **orchestrator** is a laptop with its lid shut. It keeps watch, sends the alerts and holds the notes. The **Windows hub** has the graphics card, so it does the listening and the quicker thinking. [Who does what](docs/fleet-clients.md) · [The same fleet away from home](docs/mesh-and-updates.md)
+
+## When something happens
+
+Suppose a laptop drops off the network at night. You get one message, not one every five minutes. If it happens again, it joins the same item.
+
+![From an alert to a decision: agent, not relevant, or later](docs/diagrams/alert-to-decision.svg)
+
+The phone offers three choices. **Agent** asks a local model to look into it, **not relevant** closes it, and **later** keeps it waiting. The model may look but not repair, and anything it is unsure about comes back to a person. [How alerts work](docs/ntfy-alerts.md) · [How decisions are made](docs/command-bridge.md)
+
+## Ask it a question
+
+Say the wake word and ask. The answer comes from reviewed notes about the fleet, and it is worked out on machines in the house.
+
+![A spoken question, with a backup model](docs/diagrams/spoken-question.svg)
+
+It can still be wrong, and the backup model knows nothing about the fleet. [How the models share the work](docs/ai-team.md)
+
+## See it live
 
 [![fleet nodes](https://img.shields.io/endpoint?url=https%3A%2F%2Fcy-studios-redleaf.github.io%2Fproject-25-26-seravo-0-sapor%2Fbadge-nodes.json&cacheSeconds=300)](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) [![masked notifications](https://img.shields.io/endpoint?url=https%3A%2F%2Fcy-studios-redleaf.github.io%2Fproject-25-26-seravo-0-sapor%2Fbadge-feed.json&cacheSeconds=300)](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/)
 
 [![Latest role-masked notifications, refreshed automatically](docs/feed.svg)](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/)
 
-This is a masked copy of the notifications the owner's phone receives. Real names and addresses are replaced with roles such as "hub" or "client". It updates at most once an hour, and only while the publisher is running, so check the age shown on each item. GitHub may also show an older copy of the image.
+This is a copy of what the owner's phone receives, with every name and address replaced by a role. [**Open the live stream**](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) · [feed data (JSON)](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/status.json) · [privacy rules](docs/public-status.md)
 
-![How a notification reaches the phone and the public feed](docs/diagrams/notification-stream.svg)
+![How a notification reaches the phone and the public page](docs/diagrams/notification-stream.svg)
 
-## How it works today
+It updates at most once an hour, and only while the publisher is running, so check the age on each item.
 
-**The fleet by role.** Dotted lines are backups or planned links.
+## Build your own
 
-![The fleet by role](docs/diagrams/fleet-today.svg)
+The [starter kit](starter-kit/README.md) is the part you can run today. It is plain Python with nothing to install.
 
-**From an alert to a decision.**
-
-![From an alert to a decision](docs/diagrams/alert-to-decision.svg)
-
-**A spoken question.**
-
-![A spoken question, with a backup model](docs/diagrams/spoken-question.svg)
-
-These describe the private deployment on 25 December 2026. What was tested is listed in [current status](docs/current-status.md), and more diagrams are in [illustrations](docs/illustrations.md).
-
-### Key scope of this implementation
-
-- **Evidence-based active project monitoring:** [project_monitor.py](starter-kit/src/project_monitor.py) checks local file fingerprints, reviewed Markdown hashes and manually supplied check/connector evidence. [daily_status.py](starter-kit/src/daily_status.py) reports project health, last successful check, pending/failed checks, documentation review needs and connector prerequisites. Missing, stale or invalid evidence means attention, never `ALL GREEN`.
-- **Safe adopter entrypoint:** standard-library [fleetctl.py](starter-kit/fleetctl.py) supplies `init`, `check`, `connect`, `deploy`, `status` and manifest-bound `uninstall`. Follow the [adoption how-to](starter-kit/README.md#safe-adopter-workflow): choose names/roles/node and private destination, verify SSH host trust out of band, inspect the default dry-run checksum manifest, then explicitly apply. No root/sudo/password automation, forwarded SSH agent, automatic TOFU, private-file transfer by default, live WoL or connector activation. Review the [threat model](docs/monitoring-and-protection.md#adopter-threat-model); checksums establish integrity, not authenticity.
-- **Recurring completion conditions:** every fix or addition must assess affected docs, report conditions, upstream/downstream connector compatibility, privacy masking and actual test results before publishing. Record genuine outcomes against the current fingerprint; follow the [repository checklist](#repository-maintenance-conditions) and [evidence contract](docs/monitoring-and-protection.md#required-evidence-and-status). The monitor does not run tests or make repairs from ingested content.
-- **Connector lifecycle:** distinguish **planned / blocked / implemented / verified** using the [maintenance policy example](starter-kit/config/maintenance.example.json) and explicit prerequisites. Implementation is not verification. The controller adapter remains planned and disabled: no verified interface or publishing connector was found; [interface, authentication, privacy and approval gates](docs/monitoring-and-protection.md#controller-connector) remain outstanding.
-- **Public privacy and script guidance:** identifying examples use non-operational x-placeholders such as `x.x.x.x`, `xx:xx:xx:xx:xx:xx` and `x-host`; replace them only in private runtime configuration. Validation rejects configured placeholders before traffic. Functional loopback/bind addresses and protocol values remain meaningful constants. [SCRIPT_GUIDE.txt](starter-kit/SCRIPT_GUIDE.txt) explains each script's blocks, inputs/outputs, side effects and prerequisites.
-- **Operation, not deployment:** the [hourly project timer](starter-kit/systemd/fleet-project.timer) and [daily timer](starter-kit/systemd/fleet-daily.timer) are supplied but not enabled by this PR. Monitoring recurs only after operator configuration and manual activation; evidence still needs genuine refresh. No local services, private fleet deployment or controller adapter publishing are installed or verified by this PR.
-
-That question belongs to the network and to the novel it grows beside. A 20-year-old sci-fi/fantasy novel is being revived, and its world-building shares a home with the technical build. Creative work must stay separate from security work, on separate machines; this repository does not verify that deployment boundary. Story details are deliberately kept out of this repository.
-
-## Why it exists
-
-The broader network design spans more than one building: trusted compute machines, isolated smart-home segments, and remote or roaming field gear, joined by an encrypted overlay. Passive monitoring was not enough, and nobody wanted to be the one checking it. The project set out to build an orchestrator that patrols the physical network layer and the overlay together, and then repairs small things itself. The creative framework of the novel and the technical need for a guardian grew up together `[REDACTED: story context]`.
-
-It started as ping-sweep scripts. The broader design calls for one central, reviewed repository as its source of truth: change watching with segment-aware alerts, self-healing loops, scheduled reports to the operator's phone, and sync of reviewed scripts and prompts to adopted clients. Those private-system capabilities are not verified by this public repository. Real credentials belong outside tracked files; this PR makes no claim that credential history has been scrubbed.
-
-The intended assistant protocol assigns design and drafting to cloud assistants, dispatch to the local orchestrator, and small bounded fixes to a local repair model. It specifies absolute paths, minified JSON and named roles for handoffs. These are architecture rules, not shipped AI dispatch or repair services. A person must still approve anything consequential. See [docs/ai-team.md](docs/ai-team.md).
-
-## The idea in one minute
-
-Most home and small-site networks are watched by nobody. Devices join, firmware ages, cheap IoT gadgets talk to the internet, and problems show up only after something breaks.
-
-The target architecture assigns a small team of machines these functions:
-
-1. A **central brain** reads telemetry and logs and reasons about them with a local LLM.
-2. **Scouts** at the edge report in and show a local view.
-3. An **enforcer** at the router isolates anything untrusted.
-4. An **archivist** keeps the long-term record.
-5. **A person**, on a phone, says yes or no to anything consequential.
-
-The design places Seravo-0 and repair tools on local hardware; neither is included in the starter kit. Local processing is a privacy goal, not a guarantee that all data stays inside the network: optional ntfy delivery sends report content to the configured server. Cloud assistants are advisory in the target runtime architecture, not fleet operators.
-
-## Seravo-0: directive and capabilities
-
-**Target directive.** Maintain an accurate view of the fleet, evaluate its health, coordinate approved automation, and request small, bounded repairs. Dispatch must remain within configured permissions, subject to human approval and suspension. It must fail closed when evidence conflicts, a target looks unsafe, authorisation is missing, or a destructive step is unverified. This PR does not install an AI decision-maker or enforce the broader security architecture.
-
-**Implemented public subset.** The kit provides configured TCP reachability probes, heartbeat files, state-change alerts through optional ntfy, explicitly applied Wake-on-LAN, and evidence-based local project/daily reports. Those reports require fresh, complete fleet evidence and current project evidence; they do not establish controller, AI repair or controller adapter operation. See the [starter-kit behavior and setup](starter-kit/README.md).
-
-**Architecture capabilities, not a verified live checklist** (full detail in [docs/seravo-0.md](docs/seravo-0.md)):
-- Keep a reviewed inventory of every client and check it against live observations.
-- Run scheduled health checks, a nightly audit, and morning and daily status reports.
-- Wake and heal clients that drop off the network, and nudge weak Wi-Fi clients onto a stronger access point.
-- Push state-change alerts and scheduled reports to the operator's phone through ntfy ([examples](docs/report-examples.md), [polling](docs/polling.md)).
-- Watch the isolated sandbox for misbehaving IoT devices and flag unknown devices on the network.
-- Request small code repairs from a local model, with checks and a human-readable diff.
-- Learn from archived chats and notes dropped into its ingest folder, without ever treating that text as a command.
-
-The project's own charter is explicit that it describes a target architecture, not proof that every capability is live. This overview follows that standard.
-
-## Synergy: the broader architecture
-
-These are design relationships or unverified private-system descriptions, not a list of services shipped or deployed by this PR. Only the explicitly identified starter-kit subset is implemented here.
-
-| Piece | Intended contribution and public implementation boundary |
+| | |
 |---|---|
-| One reviewed repo | Public scripts, examples and documentation are included; private incident records and client snapshots are not. |
-| Catalog and search | Client-wide script discovery is a design goal, not a shipped catalog service. |
-| Secret quarantine | Pre-ingest credential quarantine is a design goal, not an automatic protection provided by this kit. |
-| Standard installer | The adopter installs selected files/user units locally or over verified SSH with explicit approval; units default disabled. The legacy wrapper remains local and never enables. No unattended fleet sync is supplied. |
-| Scheduled jobs | Poll, heartbeat, dry-run heal, daily and project units are supplied for manual setup; broader audit/housekeeping jobs are not included. |
-| AI hierarchy | Written scopes describe intended planners, brain and repair roles, not deployed models. See [docs/ai-team.md](docs/ai-team.md). |
-| Handoff rules | The target protocol defines role-labelled handoffs; no runtime handoff service is included. |
-| Shared archive | Only the ignored archive layout is included; automatic capture or learning is not provided. |
-| Ingest watcher | The broader workflow describes archiving saved content; no watcher is shipped. See [docs/workflow.md](docs/workflow.md). |
-| Golden standard and runbooks | Consistency and bounded recovery are design goals; this kit does not deploy a security enforcement system. |
-| Two homes for the code | A private mirror is described as a resilience goal; no mirror deployment or sync is verified here. |
+| **See it work** | `python3 demo.py` plays one night in about 20 seconds |
+| **Describe your machines** | Fill in [fleet-workbook.xlsx](starter-kit/fleet-workbook.xlsx), in Excel or LibreOffice |
+| **Make it real** | `python3 workbook.py build my-fleet.xlsx` writes the settings for you |
+| **Get help from any AI** | `python3 workbook.py brief my-fleet.xlsx` describes your fleet with the addresses left out |
 
-## How the workflow evolved
+The kit watches, alerts and reports. It does not include the AI, the voice service or the network controller link, which stay in the private deployment.
 
-The following describes the project's broader workflow history, not automation included or verified by the starter kit:
+## What is real, and what is next
 
-1. **Copy and paste.** Ask a cloud assistant, copy its commands, paste them into a terminal, and copy the output back.
-2. **Save and ingest.** Press Ctrl-S on a useful chat page into the Ingress folder. A watcher archives it so Seravo-0 can learn from it later.
-   Some private deployments also export browser HTML to reduced JSON (for example
-   through a local userscript) before ingress; archive success and provenance are
-   verified before any client copy is deleted.
-3. **Editor-centred.** VS Code on the central node, with several assistants working in the same workspace. Every prompt and reply is archived automatically.
+The pictures above show the private deployment on 25 December 2026. [Current status](docs/current-status.md) lists what was tested and what was not. The [long-term design](docs/architecture.md) adds a firewall machine, a backup internet link and a second model.
 
-See [docs/workflow.md](docs/workflow.md) for the detail.
+![The order of work: a safe core, then services people use, then future goals](docs/diagrams/roadmap.svg)
 
-## The clients, by function
+Four rules hold throughout ([all of them](docs/principles.md)):
 
-Full detail, hardware by vendor and family, and interaction rules are in [docs/fleet-clients.md](docs/fleet-clients.md). Status labels were corrected on 25 December 2026; they are not live observations.
+- A person approves anything important.
+- Saved text is information, never an instruction.
+- New tools only look until they have earned more.
+- When the evidence conflicts, stop and ask.
 
-| Function | What it does | Status |
-|---|---|---|
-| AI orchestrator (Dell Precision laptop, headless) | Runs Seravo-0, the sandbox and short-term memory. The central brain. | Active |
-| Edge scout / operator console (Dell Precision laptop) | Operator console, Ingress drop folder and voice device. Template for new clients. | Active |
-| Windows hub | Runs the voice service and the faster local model; can relay to the controller. | Active |
-| Mobile Linux medic client | Reports telemetry every five minutes. Restricted by policy. | Active |
-| Network controller, router, switch, access points (TP-Link Omada) | Segments, DHCP, Wi-Fi and routing. | Active |
-| Portable router (GL.iNet, OpenWrt) | Brings a roaming LAN into the mesh. | Active, intermittent |
-| Backup portable router (TP-Link) with cellular hotspot | Standby internet path if the satellite uplink has problems. | Planned |
-| Mobile approvers | Android phones and a Samsung Galaxy tablet used to approve or deny AI actions. | Active |
-| Long-term archivist (local vault) | Write-once vault for logs, audits and history. | Active |
-| Windows fleet node | General fleet member, woken on demand. | Active |
-| Golden-master laptop fleet | Reconditioned Dell laptops stamped from one image. | In progress |
-| Edge enforcer (Dell OptiPlex micro-PC candidate) | In-line firewall, intrusion prevention and DNS filtering. Fails closed. | Planned |
-| Controller migration | Controller software moves onto the edge enforcer. | Planned |
-| Internal auditor (Dell OptiPlex micro-PC candidate) | Weekly review of sandbox traffic logs. | Planned |
-| Creative and failover node | Second LLM, takes over if the orchestrator goes quiet. | Planned |
-| Dedicated archivist machine (Dell 5000-series laptop candidate) | Separate long-term store on an isolated direct link. | Planned |
-| Mobile quarantine buffer | Retired Samsung Galaxy phone that scans files before they reach the orchestrator. | Planned |
-| Credential vault | Recovers a wiped client and reissues its identity. | Planned |
-| Field router | Subnet router for a remote LAN. | Planned / unverified |
-| Remote-desktop wall, status HUD | One-screen view of every client, plus a status display. | Planned |
+## The question at the top
 
-More in the [roadmap](docs/roadmap.md).
+It belongs to the network, and to a novel that has been growing beside it for 20 years. The story stays out of this repository. Mostly. [Where the two meet](docs/novel-and-seravo.md)
 
-## Target architecture
+## Find your way around
 
-This is the long-term design; for what runs now, see [how it works today](#how-it-works-today). This diagram is conceptual. The public kit does not provide a phone approval
-receiver or establish that a private decision interface is available.
-
-```mermaid
-flowchart LR
-    Phone["Mobile notifications"] -. planned review .-> Brain
-    Scout1["Edge scouts"] -- heartbeat + telemetry --> Brain
-    Brain["AI orchestrator<br/>(Seravo-0: LLM, sandbox, short-term memory)"]
-    Brain -- logs, audits --> Vault["Long-term archivist"]
-    Enforcer["Edge enforcer<br/>(router security)"] -- sandbox traffic logs --> Brain
-    Brain -. failover .-> Creative["Creative + failover node"]
-    Field["Field router<br/>(remote LAN)"] --- Brain
-    Planners["Cloud planners<br/>(advisory only)"] -. proposals .-> Brain
-    Brain -- bounded repair requests --> Hands["Local repair model"]
-```
-
-More detail: [docs/architecture.md](docs/architecture.md).
-
-## Alerting, self-healing and credential hygiene
-
-Full detail in [monitoring-and-protection.md](docs/monitoring-and-protection.md); diagrams in [illustrations.md](docs/illustrations.md).
-
-The following are broader design/private-system descriptions, not assurances that this kit deploys controller watchers, autosync, quarantine or AI repair. The local monitor assesses documentation hashes and reviewed local evidence; it does not execute commands from notes, prompts, evidence or ingested content. The controller adapter remains **planned and disabled**: no verified connector was found; its interface, authentication and privacy prerequisites are [explicitly outstanding](docs/monitoring-and-protection.md#controller-connector).
-
-- **Change watching.** A continuous client alert watcher compares the controller's live client records with a cached last-known state and captures every transition. Alerts go through ntfy to the human approvers in a fixed format: `[<Network type> <Event>] Name: <mapped client name> | IP: <address> | VLAN: <segment>`.
-- **Escalation.** An uplink drop is priority 5 (urgent) and says whether the router failed over or every uplink is down. Ordinary LAN and Wi-Fi connections are default-priority information.
-- **Signal optimiser.** Finds Wi-Fi clients with a weak signal (below about -75 dBm) and forces reconnects at 15, 30 and 60 minutes so they land on a stronger access point. Persistent weak signals are marked as settled.
-- **IoT guard.** Patrols the isolated IoT segment for devices that vanished or are stuck on a link-local (169.254) address, triggers a reconnect and audits the address reservations.
-- **Fleet healer.** Checks the fleet and sends Wake-on-LAN when a critical node drops, with a cooldown to avoid alert fatigue.
-- **Fleet autosync.** Pushes the reviewed scripts, scheduled-job definitions and prompts to every adopted Linux client every 30 minutes, so the whole fleet learns new protocols together.
-- **Credential hygiene goals.** Keep passwords, keys and private certificates out of tracked files and history. The broader design calls for an owner-only credential loader, secret quarantine, independently verified SSH host keys and explicit controller-certificate trust. Those mechanisms and any historical cleanup are not guaranteed by this public kit.
-- **Still to come.** Edge scout clients, the edge enforcer, burst compute and spare nodes (asleep by default, woken for heavy model work), the backup portable router with a cellular hotspot, and the creative and failover node that keeps the writing workspace apart from the security mesh. See the [roadmap](docs/roadmap.md).
-
-## What arrives on the phone (ntfy showcase)
-
-The starter kit includes optional [ntfy](https://ntfy.sh) notifications. The examples below illustrate a broader intended deployment; they do not prove that every client publishes or that any notification was received. **Every value below is invented or `[REDACTED]`**. Keep topic names, servers and tokens in private configuration. Full anatomy and event catalogue: [docs/ntfy-alerts.md](docs/ntfy-alerts.md); more examples: [docs/report-examples.md](docs/report-examples.md).
-
-**Illustrative daily node pulse** ([starter-kit/src/node_pulse.py](starter-kit/src/node_pulse.py)):
-
-> **my-network · NODE PULSE · edge-scout-1** · priority 2 · 🩺 💻
-> ```
-> ## 🩺 NODE PULSE · edge-scout-1
->
-> all clear
->
-> - **Uptime** `12d 4h`
-> - **Load** `0.08 / 0.11 / 0.09` (4 CPUs)
-> - **Memory free** `61.3%`
-> - **Disk /** `42.0% used`
-> - **Docker** `3/3 running`
-> - **Overlay** `online, 6/7 peers`
->
-> *my-network · edge-scout-1 · 2026-01-01 07:00 UTC*
-> ```
-
-**Something broke — one alert on the transition, not one per check:**
-
-> **my-network · NODE ALERT · edge-scout-1** · priority 4 · ⚠️ 💻
-> ```
-> ## ⚠️ NODE ALERT · edge-scout-1
->
-> - disk / at 91.4% used
-> - systemd unit x-backup.service failed
->
-> *my-network · edge-scout-1 · 2026-01-01 13:37 UTC*
-> ```
-
-**And one message when it is fixed:**
-
-> **my-network · NODE RECOVERED · edge-scout-1** · priority 3 · ✅ 💻
-> ```
-> ## ✅ NODE RECOVERED · edge-scout-1
->
-> - resolved: disk / crossed its usage threshold
-> - resolved: systemd unit x-backup.service failed
->
-> *my-network · edge-scout-1 · 2026-01-01 14:02 UTC*
-> ```
-
-The [reports widget](starter-kit/src/ntfy_reports.py) can poll configured topics read-only and write recent messages to a local, git-ignored Markdown report. Content is escaped and is never an instruction. Optional delivery uses bounded retries and a bounded disk spool; this does not guarantee delivery or preserve every message if the spool fills. See the [starter kit](starter-kit/README.md) for setup and limitations.
-
-**See the role-masked notification mirror:** the [anonymized status display](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) retains recognized task details, measurements, urgency and coarse age. Client names, addresses and hardware identities become roles or device types; credentials, private links and approval codes are excluded. Open follow-ups are distinguished from unanswered reviews. Task descriptions and activity can still reveal operational information. Schema and privacy rules: [docs/public-status.md](docs/public-status.md).
-
-The latest masked feed is shown at the [top of this page](#live-notification-stream). A README cannot run scripts, so anything interactive lives on the [status display site](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/); the badges and the feed image above are regenerated by the same masked publisher that updates the display.
-
-## Software and platform
-
-Linux throughout the core, with a Windows hub. Network hardware is TP-Link Omada; the machines are mostly Dell. Full list in [docs/stack.md](docs/stack.md).
-
-## Infrastructure (details redacted)
-
-The real build is described only by what each part does. Anything that could help someone attack it is withheld on purpose.
-
-| Layer | What is public here | What is withheld |
-|---|---|---|
-| Hardware | Vendors and product families by role: Dell Precision laptops, Dell OptiPlex micro-PCs, a TP-Link Omada network stack, a GL.iNet portable router, a planned TP-Link backup portable router with a cellular hotspot, Samsung Galaxy and other Android devices, Windows PCs, IoT devices | `[REDACTED: exact models, specs, serials]` |
-| Addressing | That servers, workstations, IoT and guests sit on separate segments | `[REDACTED: ranges, VLAN IDs, address plan, MAC addresses]` |
-| Mesh overlay | An encrypted overlay joins every client, with the LAN preferred when available | `[REDACTED: provider config, route lists, ACL rules]` |
-| Access control | Four access tiers, least privilege | `[REDACTED: tags, keys, credentials]` |
-| Storage | A write-once long-term vault, reached over a dedicated direct link | `[REDACTED: paths, shares, mount layout]` |
-| Remote access | Remote clients can reach the mesh | `[REDACTED: ports, services, exit points]` |
-| Telemetry | Five-minute client heartbeats, push alerts to phones (ntfy) | `[REDACTED: endpoints, scripts, schedules]` |
-| Software versions | Which categories of software are used | `[REDACTED: versions, configs, hostnames]` |
-
-## Documentation
-
-| Document | What's in it |
+| If you want to | Start here |
 |---|---|
-| [docs/fleet-clients.md](docs/fleet-clients.md) | Every client: hardware class, role, interactions and status |
-| [docs/current-status.md](docs/current-status.md) | Dated summary of what runs, what was tested and what is planned, with diagrams |
-| [Fleet monitoring update](docs/fleet-monitoring-update.md) | Reviewed private-deployment client enrollment, diagnostic recovery, diagram and limits |
-| [docs/ntfy-alerts.md](docs/ntfy-alerts.md) | How the network talks to the phone: message format, priorities, retries |
-| [docs/command-bridge.md](docs/command-bridge.md) | Private text-command approvals, incident acknowledgment, verification status and known limitations; spoken questions work, spoken commands remain planned |
-| [docs/polling.md](docs/polling.md) | How every client is polled, found by identity, and how often |
-| [docs/report-examples.md](docs/report-examples.md) | What the field alerts and daily reports look like (redacted) |
-| [docs/illustrations.md](docs/illustrations.md) | Diagrams: big picture, alert flow, self-healing, credential hygiene |
-| [starter-kit/](starter-kit/README.md) | A standard-library toolkit plus a prompt guide to build your own |
-| [Local project maintenance](docs/monitoring-and-protection.md#local-project-maintenance) | Read-only local checks, reviewed documentation hashes, evidence freshness and disabled connectors |
-| [starter-kit/SCRIPT_GUIDE.txt](starter-kit/SCRIPT_GUIDE.txt) | Every Python and shell script: inputs, outputs, blocks, side effects and prerequisites |
-| [Repository maintenance conditions](#repository-maintenance-conditions) | Maintenance checklist and public-example privacy rules |
-| [docs/seravo-0.md](docs/seravo-0.md) | Directive, authority, capabilities and limits |
-| [docs/ai-team.md](docs/ai-team.md) | The assistants and models that helped, and how they hand off |
-| [docs/workflow.md](docs/workflow.md) | From copy-paste to Ctrl-S ingest to VS Code |
-| [docs/controller-integration.md](docs/controller-integration.md) | Controller API, signal alignment, alert generation, mesh and hardware audits |
-| [docs/program-logic.md](docs/program-logic.md) | Daemon design, state tracking, API integrations and the AI pipeline |
-| [docs/stack.md](docs/stack.md) | Operating systems and software |
-| [docs/mesh-and-updates.md](docs/mesh-and-updates.md) | Tailscale mesh, local and off-site paths, and how every kind of update moves |
-| [docs/safe-client-enrollment.md](docs/safe-client-enrollment.md) | Pinned code-only enrollment without copying device identities |
-| [docs/architecture.md](docs/architecture.md) | Data flow, memory tiers, connectivity model |
-| [docs/network-roles.md](docs/network-roles.md) | Every role and the four access tiers |
-| [docs/monitoring-and-protection.md](docs/monitoring-and-protection.md) | How the network is watched and defended |
-| [docs/principles.md](docs/principles.md) | The design rules the build follows |
-| [docs/future-integrations.md](docs/future-integrations.md) | Planned: second LLM, voice, home automation, media, weather, solar and utilities |
-| [docs/roadmap.md](docs/roadmap.md) | Clients and upgrades still to come |
-| [docs/novel-and-seravo.md](docs/novel-and-seravo.md) | Where the creative project fits, and questions to explore |
-| [docs/glossary.md](docs/glossary.md) | Short definitions of the terms used here |
+| Run it | [Starter kit](starter-kit/README.md), [what to gather first](starter-kit/INFORMATION_CHECKLIST.md), [prompts for an AI assistant](starter-kit/PROMPT_GUIDE.md), [script guide](starter-kit/SCRIPT_GUIDE.txt) |
+| Know what is true today | [Current status](docs/current-status.md), [earlier December update](docs/fleet-monitoring-update.md), [roadmap](docs/roadmap.md) |
+| Understand the design | [Architecture](docs/architecture.md), [Seravo-0 and its limits](docs/seravo-0.md), [network roles](docs/network-roles.md), [machines](docs/fleet-clients.md), [principles](docs/principles.md) |
+| Follow the mechanics | [Checking machines](docs/polling.md), [alerts](docs/ntfy-alerts.md), [sample messages](docs/report-examples.md), [phone commands](docs/command-bridge.md), [network controller](docs/controller-integration.md), [program logic](docs/program-logic.md) |
+| Look after it | [Monitoring and protection](docs/monitoring-and-protection.md), [mesh and updates](docs/mesh-and-updates.md), [adding a machine](docs/safe-client-enrollment.md), [software used](docs/stack.md) |
+| See how it is made | [The AI team](docs/ai-team.md), [workflow](docs/workflow.md), [all the diagrams](docs/illustrations.md), [glossary](docs/glossary.md) |
+| Imagine what comes next | [Future integrations](docs/future-integrations.md), [the novel](docs/novel-and-seravo.md) |
+| Help, or check the rules | [Contributing](CONTRIBUTING.md), [what is public and what is withheld](docs/about-this-repository.md), [private and public notes](docs/private-public-docs.md) |
 
-## Repository layout
+Ideas, questions and pictures of your own fleet are welcome in [Issues](https://github.com/cy-studios-redleaf/project-25-26-seravo-0-sapor/issues). Leave real names and addresses out.
 
-```
-archive/
-  <session-id>.md              # per-session notes/summary
-  transcripts/
-    <session-id>.jsonl         # raw transcript for the same session
-docs/                          # overview documents listed above
-starter-kit/                   # runnable polling and ntfy kit, prompt guide, checklist
-```
+<p align="center"><sub>○</sub></p>
 
-Each session has one `.md` and one matching `.jsonl` sharing the same `<session-id>`. Real archive content is git-ignored; only the folder layout is tracked.
-
-## What is not in this repository
-
-Device names, IP addresses, MAC addresses, subnets, keys, logs, raw transcripts, software versions and story details. The documents describe roles and design, not the live network.
-
-## Repository maintenance conditions
-
-**Private-to-public documentation:** the [two-tier workflow](docs/private-public-docs.md)
-keeps real mesh/private deployment/Seravo-0 knowledge local, stages masked public exports for human
-review, and provides a local knowledge index for a separately configured read-only
-Seravo-0 retrieval adapter. The tool does not grant model access, upload private data or
-publish commits. Changed or unvetted documentation keeps the project report at ATTENTION.
-
-This is a public design repository with a small runnable starter kit, not proof that the broader private fleet is deployed. Use this checklist for each change; the [prompt guide](starter-kit/PROMPT_GUIDE.md) links back to these durable conditions.
-
-- [ ] Read the affected code and documentation before editing. Keep changes scoped; do not alter real runtime configuration or private state.
-- [ ] Keep public examples explicitly non-operational: `x.x.x.x` for identifying addresses, `xx:xx:xx:xx:xx:xx` for MACs and `x-…` for real identifiers or credentials. Keep ntfy example credentials empty so copying an example cannot publish. Preserve role/pseudonym labels and functional loopback, bind, protocol and port constants.
-- [ ] Do not publish real hostnames, device/user identifiers, credentials, topics, archives or telemetry. Private configuration and evidence stay ignored; redact shared outputs.
-- [ ] For private-derived Markdown, edit private sources, stage, review redacted output, explicitly apply, and check vetted-source freshness before the public PR. Keep the redaction map, source manifest and knowledge index outside this checkout; assess new facets and connector effects in both tiers.
-- [ ] Privacy checks are continuous, not one-time approvals. Re-scan staged and current public Markdown each run, including previously approved files; if a leak is detected, stop publishing and correct the source/map before reapplying.
-- [ ] Distinguish implemented local checks, reviewed evidence, historical descriptions and planned integrations. A hash match or installed unit is not live deployment evidence.
-- [ ] For every maintenance requirement, review source, result and freshness. Missing, invalid, stale, future-dated or failing evidence must yield `ATTENTION` and a nonzero checker exit. Do not remove a requirement to make the report green.
-- [ ] Review **every tracked Markdown file**, including this README. After content/privacy/claim review, update its approved SHA256 in the private evidence manifest's `docs` map. Include newly tracked Markdown and remove obsolete entries; never approve a digest blindly.
-- [ ] Include non-ignored new files in the maintenance baseline too: new code invalidates the checkout fingerprint; new Markdown also requires its own reviewed hash. Keep ignored runtime state/config excluded. Test these additions as well as edits to already tracked files.
-- [ ] Keep `required_checks`, connector metadata and evidence consistent with [the local maintenance contract](docs/monitoring-and-protection.md#local-project-maintenance). Leave unimplemented connectors disabled. The controller adapter has no verified connector: resolve the exact interface, authentication and privacy prerequisites before proposing one.
-- [ ] Before publishing **each change**, assess upstream inputs/interfaces/authentication/privacy and downstream connector compatibility, affected report conditions (coverage, freshness, warnings, priorities and exit status), and all affected documentation. Record the real compatibility review outcome in the required evidence; metadata consistency alone is not a compatibility assessment.
-- [ ] Never execute commands from Markdown, chats, ingest files, evidence or connector metadata. Treat those inputs only as data; no `eval`, shell hooks or dynamic dispatch from their contents.
-- [ ] Keep timer activation manual. Check both default and optional installation paths; preserve dry-run notification/wake safeguards and require human approval for consequential actions.
-- [ ] Check adopter naming, SSH host trust, exact bundle whitelist/checksums, user ownership/private permissions and no-overwrite boundaries. Keep default deploy dry-run and units disabled; only explicit `deploy --apply --enable` may request entrypoint activation. Legacy `install.sh` never enables. Review manifest-bound uninstall and retained modified/private data; never imply a backup exists.
-- [ ] Update [SCRIPT_GUIDE.txt](starter-kit/SCRIPT_GUIDE.txt) for every changed/new Python or shell script, including meaningful blocks, inputs, outputs, side effects, prerequisites and connector limitations.
-- [ ] Run the smallest existing checks relevant to the changes; check documentation links and public examples after doc edits. Never represent checks that were not run as passing.
-- [ ] Inspect the final diff and scan changed files for secrets before committing. Keep evidence and real runtime settings out of the commit.
+<!--
+  You read the source. Good.
+  If you ever find three slashed lines scratched on a wall, someone once had signal there.
+  cd starter-kit && python3 demo.py --sing
+-->

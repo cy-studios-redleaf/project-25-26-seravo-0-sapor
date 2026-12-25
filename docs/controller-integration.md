@@ -30,17 +30,7 @@ The tool defaults to a dry run. In the private deployment it is switched on, so 
 
 ## 3. From controller data to a phone alert
 
-```mermaid
-flowchart LR
-    API["Controller API<br/>(client list, WAN status)"] --> Diff["Diff against the<br/>versioned state cache"]
-    Mesh["Mesh peer list (JSON)"] --> Diff
-    Diff -- "transition only" --> Classify{"IoT or standard?"}
-    Classify --> Fmt["Format the payload"]
-    Fmt --> Prio{"Priority by kind"}
-    Prio --> Ntfy["Private ntfy server"] --> Phone["Phone and tablet"]
-    Ntfy --> Rev["Review queue<br/>(repeats grouped)"]
-    Diff -- "no change" --> Quiet["Nothing sent"]
-```
+![From network data to an alert, only when something changed](diagrams/controller-alerts.svg)
 
 - **Only definitive changes alert.** Because each poll is diffed against the cache, a brief API timeout does not produce a ghost "device left" alert.
 - **IoT or standard.** A device is tagged as IoT if its name says so or it sits on a tracked IoT segment.

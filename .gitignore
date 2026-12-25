@@ -13,3 +13,8 @@ starter-kit/state/*
 !starter-kit/state/.gitkeep
 starter-kit/fleet-kit.zip
 __pycache__/
+
+# filled-in workbooks hold real addresses; only the blank one is tracked
+*.xlsx
+!starter-kit/fleet-workbook.xlsx
+~$*

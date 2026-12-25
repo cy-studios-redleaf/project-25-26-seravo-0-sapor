@@ -2,6 +2,14 @@
 
 This note avoids story details on purpose. It lists connections worth exploring together.
 
+![The creative machine is planned as the standby for the orchestrator](diagrams/novel.svg)
+
+## Signs
+
+Some traces of the story are scratched into this project. They give nothing away, and they are not explained here. Look at the corners of things. Read the parts that are not shown. A few commands know a second song.
+
+`○   ///`
+
 ## What is known
 - The novel is a long-running sci-fi/fantasy project that is being revived with the help of a local LLM.
 - It is planned to have its own machine, kept apart from the security network, with a creative model and a writing workspace.

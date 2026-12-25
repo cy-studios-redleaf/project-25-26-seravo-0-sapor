@@ -18,15 +18,7 @@ carries **commands back**. Seravo-0 publishes an approval prompt; the operator r
 in the app's message field with a short command. A long-running listener parses the
 reply, stages the action, and executes it only after an explicit second confirmation.
 
-```mermaid
-flowchart LR
-    Phone["Approver phone<br/>(ntfy message field)"] -- "reply: command" --> Topic["private command topic"]
-    Topic -- stream --> Bridge["command bridge<br/>(listener + state machine)"]
-    Bridge -- "prompt / result" --> Topic --> Phone
-    Bridge -- confirmed only --> Net["network actions<br/>(controller)"]
-    Bridge -- confirmed only --> Nodes["fleet node actions<br/>(over the overlay)"]
-    Voice["Voice in / out<br/>(questions work, commands planned)"] -. same handlers .-> Bridge
-```
+![A text command from the phone, with a second confirmation](diagrams/command-path.svg)
 
 ## Command families (role level)
 
@@ -95,16 +87,7 @@ Presses from the phone and tablet are not yet verified.
 Repeats of the same problem now form one review item. Replaying an old queue of 976 items
 through the new rule gave 95, and kept all 21 urgent or security items.
 
-```mermaid
-flowchart LR
-    Alerts["Alerts"] --> Group{"Same problem<br/>already waiting?"}
-    Group -- yes --> Count["Add to that item"]
-    Group -- no --> Item["New review item"]
-    Item --> Page["Private review page"]
-    Page --> Device{"Listed device?"}
-    Device -- no --> Refuse["Refused"]
-    Device -- yes --> Save["Decision saved with an audit record"]
-```
+![The private review page, from alert to saved decision](diagrams/review-page.svg)
 
 ## Toward voice
 
