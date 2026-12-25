@@ -238,4 +238,4 @@ The hub installer supplies the optional hourly `fleet-project.timer` without col
 | A sleeping laptop is always "down" | Expected. Mark it `wake_required` if it should be woken, otherwise accept the alert or lower its priority in your own copy. |
 | Duplicate alerts | Two hubs running the same timer. Keep one. |
 
-Licence: use it however you like, at your own risk.
+Licence: [MIT](../LICENSE). Use it however you like, keep the notice, and use it at your own risk.

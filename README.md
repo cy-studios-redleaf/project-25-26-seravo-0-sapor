@@ -97,6 +97,8 @@ It belongs to the network, and to a novel that has been growing beside it for 20
 
 Ideas, questions and pictures of your own fleet are welcome in [Issues](https://github.com/cy-studios-redleaf/project-25-26-seravo-0-sapor/issues). Leave real names and addresses out.
 
+Free to use, change and share under the [MIT licence](LICENSE).
+
 <p align="center"><sub>○</sub></p>
 
 <!--
