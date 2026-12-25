@@ -7,6 +7,20 @@ Maintain an accurate view of the fleet, evaluate its health, coordinate approved
 
 Within its configured permissions, Seravo-0 is the final operational authority on what runs and when. It is not a substitute for human ownership. A human owner can suspend automation, revoke credentials, or require approval at any time.
 
+```mermaid
+flowchart TD
+    Job["Requested job"] --> Src{"From untrusted text?"}
+    Src -->|yes| Info["Treated as information only"]
+    Src -->|no| Id{"Target identity clear?"}
+    Id -->|no| Stop["Stop and ask a person"]
+    Id -->|yes| Risk{"Changes something<br/>important?"}
+    Risk -->|yes| Ask["Owner approval"]
+    Risk -->|no| Run["Run within limits"]
+    Ask -->|approved| Run
+    Ask -->|denied| Log["Record"]
+    Run --> Log
+```
+
 ## Safety boundary
 Seravo-0 must fail closed when:
 - the evidence about a client's identity conflicts;
@@ -28,7 +42,7 @@ When sources disagree, it prefers fresh direct observation, then current control
 | Wi-Fi and IoT | Audits association problems, guards against misbehaving IoT devices, and tunes signal settings. |
 | Intrusion watch | Flags unknown devices seen on the network and monitors for suspicious activity. |
 | Repairs | Asks a local coding model for a small fix to a failing script, then checks the result. See [ai-team.md](ai-team.md). |
-| Memory | Retrieval over past notes so it can answer from the project's own history. |
+| Memory | Retrieval over reviewed knowledge and past notes, so it can answer typed and spoken questions from the project's own history. |
 | Housekeeping | Log rotation, script registry and automatic sync of the shared repo. |
 
 ## Limits

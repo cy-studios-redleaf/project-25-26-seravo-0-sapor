@@ -1,5 +1,24 @@
 # Operating systems and software
 
+```mermaid
+flowchart TB
+    subgraph Orch["Orchestrator: Pop!_OS"]
+        Timers["systemd timers"] --> Py["Python jobs"]
+        Py --> Ntfy["ntfy server"]
+        Oll["Ollama"]
+        Dock["Docker: chat front end,<br/>private Git server"]
+    end
+    subgraph Hub["Windows hub"]
+        Voice["Voice service"] --> Oll2["Ollama"]
+    end
+    subgraph Lap["Linux laptops"]
+        Pulse["Health pulse"]
+        HA["Home Assistant<br/>(on two laptops)"]
+    end
+    Pulse -->|over Tailscale| Ntfy
+    Py -->|controller API| Omada["TP-Link Omada"]
+```
+
 Product names and categories only. Versions, configurations, hostnames and ports are withheld on purpose.
 
 ## Hardware by vendor
@@ -12,7 +31,7 @@ Product names and categories only. Versions, configurations, hostnames and ports
 
 ## Operating systems
 - **Pop!_OS (Ubuntu-based Linux, 24.04 LTS):** the AI compute backbone: the central brain and the other heavy AI nodes. Chosen for its out-of-the-box NVIDIA GPU handling and power management for local inference, and for a solid systemd base for the scheduled jobs.
-- **Debian Linux:** a subnet-router node.
+- **Debian Linux:** planned for a field router.
 - **Android:** mobile approvers and the architect's uplink.
 - **OpenWrt:** the GL.iNet portable router.
 - **Windows 10/11:** kept on purpose, not by accident. The fleet does not force a Linux-only world, so Windows tools and workflows that have no good Linux equivalent stay available. The Windows hub joins the mesh and runs a native Python telemetry agent that bridges it to the Linux core.
@@ -22,7 +41,7 @@ Product names and categories only. Versions, configurations, hostnames and ports
 - **Docker and Docker Compose:** keeps the host clean and avoids dependency clashes. Hosts the chat front end (Open WebUI) and the vector store behind archive memory `[REDACTED: ports, volumes]`. Untrusted code and packet analysis are meant to run in short-lived sandbox containers.
 - **Samba:** a shared audit folder for clients. `[REDACTED: shares, accounts, paths]`
 - **cron:** lightweight scheduled checks on clients.
-- **ntfy:** push notifications to phones.
+- **ntfy:** push notifications to the phone and tablet, from a private server.
 - **Git and GitHub CLI:** version control and sync.
 - **SSH:** key-based remote access between clients.
 
@@ -32,11 +51,12 @@ Product names and categories only. Versions, configurations, hostnames and ports
 
 ## AI stack
 - **Ollama:** runs the local models.
-- **Models:** Qwen2.5-Coder (three sizes), Llama 3, and a custom Seravo-0 model.
+- **Models:** Qwen2.5-Coder (three sizes), Llama 3, and custom Seravo-0 models on the orchestrator and the Windows hub.
 - **Aider:** applies bounded code repairs.
 - **LiteLLM:** router between tools and models.
 - **Open WebUI:** chat front end for local models.
-- **Cloud assistants:** Gemini, GitHub Copilot, Claude Code, Codex and Continue.
+- **Cloud assistants:** Claude, Gemini, Microsoft Copilot and GitHub Copilot, in that order of preference; Codex and Continue have also been used.
+- **Home Assistant:** running privately; linking it to the voice assistant is planned.
 
 See [program-logic.md](program-logic.md) for how these pieces connect.
 

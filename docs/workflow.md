@@ -1,5 +1,17 @@
 # Workflow: from copy-paste to Ctrl-S to VS Code
 
+```mermaid
+flowchart LR
+    Save["Saved chat or note"] --> Box["Ingress folder"]
+    Box --> Arch["Archive<br/>(nothing overwritten)"]
+    Arch --> Screen{"Personal or secret?"}
+    Screen -->|yes| Out["Kept out of the index"]
+    Screen -->|no| Idx["Searchable index<br/>(updated hourly)"]
+    Idx --> Ans["Local model answers<br/>(information only)"]
+```
+
+In the private deployment, archived chats are now indexed automatically. "Learned" means searchable, not that a model was retrained.
+
 **Historical/target workflow:** the public kit does not include an ingest watcher, archival hooks or a command dispatcher. Its [local project checker](monitoring-and-protection.md#local-project-maintenance) reads evidence only. Neither evidence nor archived text authorises execution.
 
 ## Stage 1: copy and paste
@@ -47,7 +59,7 @@ or permission bit must never grant an ingested block authority to run.
 ## Stage 3: editor-centred
 Work moved into **VS Code** on the central node, reached from the other clients over SSH:
 
-- Several assistants work in the same workspace, each inside its tier.
+- Several assistants work in the same workspace, each inside its tier. Claude is the first choice and is to review code written by the others.
 - A hook in the user-level assistant settings archives every prompt and every reply, plus the full session transcript, into a shared archive.
 - The shared repository syncs to each client, from GitHub first and from the network mirror second.
 - Failures can be handed to the local repair model with the full trace, which closes the loop from a failing script to a checked fix.

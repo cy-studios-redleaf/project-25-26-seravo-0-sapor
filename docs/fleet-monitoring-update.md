@@ -1,5 +1,7 @@
 # Fleet monitoring and local diagnostic update
 
+> Written earlier in December 2026 and kept as a record. For newer information see [current status](current-status.md).
+
 This is a historical description of a private deployment, not functionality
 automatically supplied by the public starter kit or proof of current operation.
 Its diagram does not establish a phone decision interface or that a repair ran.

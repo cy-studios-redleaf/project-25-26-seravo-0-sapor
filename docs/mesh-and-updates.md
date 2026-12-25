@@ -11,12 +11,12 @@ These labels describe historical/private-system reports, not a fresh live audit.
 ```mermaid
 flowchart LR
     subgraph Home["Home site (local network)"]
-        Hub["Hub (always on)"]
-        Brain["AI orchestrator"]
-        Router["Site router<br/>(advertises the home subnet)"]
+        Hub["AI orchestrator<br/>(always on, advertises<br/>the home network)"]
+        Win["Windows hub"]
+        Router["Router and switch"]
         Local["Wired and Wi-Fi clients"]
         Hub --- Router
-        Brain --- Router
+        Win --- Router
         Local --- Router
     end
     subgraph Mesh["Encrypted mesh overlay"]
@@ -25,12 +25,12 @@ flowchart LR
     end
     subgraph Away["Off-site"]
         Laptop["Roaming laptop"]
-        Phone["Phone (approver)"]
-        Portable["Portable router<br/>(backup, cellular hotspot, planned)"]
+        Phone["Phone and tablet"]
+        Portable["Portable router<br/>(intermittent)"]
         Site2["Second site<br/>(planned)"]
     end
-    Router -. "mesh" .- Coord
     Hub -. "mesh" .- Coord
+    Win -. "mesh" .- Coord
     Laptop -. "mesh" .- Coord
     Phone -. "mesh" .- Coord
     Portable -. "mesh" .- Coord
@@ -51,7 +51,7 @@ The coordination service only introduces machines to each other. Traffic flows m
 | **LAN-first, mesh-fallback** | Machines use the wired LAN for internal traffic. If the local link fails, or they are away, they fall back to the mesh. | Active |
 | **Cryptographic reachability** | The hub reads the overlay's peer list (command line, JSON output). A peer that answers there is known to be alive even where ICMP ping is blocked. | Active |
 | **Mesh names** | Machines are addressed by name, not by number, so a change of address does not break scripts. | Active |
-| **Site subnet routing** | Only designated, always-on machines advertise a site's subnet into the mesh. Mobile devices never do, which prevents routing loops. | Active |
+| **Site subnet routing** | Only the always-on orchestrator advertises the home subnet into the mesh. Mobile devices never do, which prevents routing loops. | Active |
 | **Connect and disconnect alerts** | When a machine joins or leaves the mesh, one ntfy push says so, using the standard fixed format. See [report examples](report-examples.md). | Active |
 | **Role-based access rules** | Machines are grouped by role and may reach only what their role needs. `[REDACTED: tags, ACLs, routes]` | Active (details withheld) |
 | **Phone as approver** | The phone joins the mesh so the owner can approve actions and read the dashboard from anywhere, with no port opened to the internet. | Active |

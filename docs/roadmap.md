@@ -4,6 +4,13 @@ Maintenance now has a [read-only local repository/evidence checker](monitoring-a
 
 Status per client is in [fleet-clients.md](fleet-clients.md). This page groups what is still to build.
 
+```mermaid
+flowchart LR
+    A["1. Core<br/>systems, clients, security"] --> B["2. Services people use<br/>voice, Home Assistant, reports"] --> C["3. Future goals<br/>spoken commands, automation"]
+```
+
+Work follows this order.
+
 ## Finished in December 2026 (private deployment)
 - **Spoken questions** answered from reviewed fleet knowledge.
 - **Automatic conversion** of saved chats and notes into searchable local knowledge.
@@ -17,10 +24,8 @@ Details and limits: [current status](current-status.md).
 - **Sharing the two local models** so a spoken question goes ahead of long background jobs.
 - **Clearer notification wording** and one daily summary.
 - **Golden master laptop fleet:** reconditioned Dell laptops stamped from one image and one idempotent install script.
-- **Fleet adoption:** bringing the remaining clients under remote management, once their access is confirmed out of band.
-- **Identity clean-up:** resolving conflicting hardware identities so every dispatch target is unambiguous.
+- **Voice assistant with Home Assistant:** questions first, then a short list of approved actions.
 - **Remote desktop access** to clients, with a LAN-first, mesh-fallback path.
-- **Ingest upgrade:** moving from a watcher service to a native filter inside the chat front end.
 - **IoT onboarding:** fixing join problems on one segment.
 
 ## Further integrations (idea stage)
@@ -37,7 +42,6 @@ Details in [future-integrations.md](future-integrations.md): a second LLM (Serav
 - **Mobile quarantine buffer:** a retired Samsung Galaxy phone that scans files before they reach the orchestrator.
 - **Credential vault:** recovers a wiped or compromised client and reissues its cryptographic identity. Reissue stays behind a human approval until the process has proved itself.
 - **Autonomous node provisioning ("insta-join"):** a new edge scout bootstraps itself into the mesh using a pre-approved, tagged, single-purpose join key, after the human has confirmed its host-key fingerprint. Applies to new fleet nodes and the repeat-build laptop.
-- **Smart-home integration** (Home Assistant) for the IoT devices.
 - **Status HUD or touchscreen display** with an audible alarm.
 - **Remote-desktop wall:** one screen showing every client session.
 

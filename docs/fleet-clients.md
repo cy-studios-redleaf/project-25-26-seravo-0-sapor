@@ -2,6 +2,8 @@
 
 Every client is described by its function. Hardware is named by vendor and product family so the build is real, but client names, exact model numbers, specifications, serials, addresses and hardware identities are withheld (`[REDACTED]`).
 
+**Last corrected 25 December 2026** against the live job list and mesh status. See [current status](current-status.md).
+
 **How status was decided.** It comes from the project's own audit records and from past planning chats. Chat transcripts are plans, not proof, so anything only seen in a chat is marked *planned* or *in progress*. Where a recent audit could not verify a client, it says so.
 
 These are historical role descriptions, not current observations supplied with this public repository. “Active” must not be promoted to fresh monitoring evidence. The [project monitor](monitoring-and-protection.md#local-project-maintenance) requires explicit, timely local evidence; the starter kit does not deploy these roles or their broader automation.
@@ -24,7 +26,7 @@ These are historical role descriptions, not current observations supplied with t
 | **Dell and other reconditioned laptops** | The golden-master laptop fleet, stamped from one image. |
 | **Windows laptop and Windows PC** | The Windows hub and the Windows fleet node. |
 | **Linux laptop with an NVIDIA GPU** | The mobile medic client. |
-| **TP-Link Omada** | Hardware controller, wired router router, managed switch and Wi-Fi access points. |
+| **TP-Link Omada** | Hardware controller, wired router, managed switch and Wi-Fi access points. |
 | **GL.iNet** (OpenWrt) | Portable router. |
 | **TP-Link portable router** (second unit) | Planned backup router with a cellular hotspot, for failover if the satellite uplink has problems. |
 | **Samsung Galaxy** phone and tablet, other Android phone | Mobile approvers; a retired Galaxy phone is the planned quarantine buffer. |
@@ -42,10 +44,10 @@ The reviewed inventory holds about 40 records. Roughly a third are compute, mobi
 | Function | Hardware class | OS | What it does | Status |
 |---|---|---|---|---|
 | **AI orchestrator** (Seravo-0) | Dell Precision laptop, run headless `[REDACTED: model, specs]` | Linux | Runs the local LLM, the chat front end, the vault and ingest services, the scheduled jobs and the sandbox. Decides, dispatches and records. | **Active** |
-| **Edge scout / operator console** | Dell Precision laptop on a Dell USB-C dock `[REDACTED: model]` | Linux | The operator's day-to-day console. Hosts the Ingress drop folder, a status HUD and the template for new clients. Acts as a mesh subnet router and exit point. | **Active**, remote shell access to it still being fixed |
-| **Windows hub and mirror-port relay** | Windows laptop `[REDACTED: vendor and model]` | Windows | Relays the switch mirror port's neighbour data to the vault and stands in as the controller relay. Also serves as an archive target and mesh exit point, and runs an edge telemetry agent that reports its own health. | **Active, degraded**: remote key authorisation is blocked and latency was seen on the relay path |
+| **Edge scout / operator console** | Dell Precision laptop on a Dell USB-C dock `[REDACTED: model]` | Linux | The operator's day-to-day console. Hosts the Ingress drop folder, a status HUD and the template for new clients. Also carries the voice device. | **Active** |
+| **Windows hub** | Windows laptop `[REDACTED: vendor and model]` | Windows | Runs the voice service and the faster local model, using a small graphics card. Can stand in as a relay to the controller and reports its own health. Mirror-port capture has moved to the orchestrator. | **Active** |
 | **Mobile Linux medic client** | Linux laptop with an NVIDIA GPU, moves `[REDACTED: model]` | Linux | Sends telemetry to the orchestrator every five minutes and runs a local watchdog. Restricted by policy: it can report and query but cannot start SSH sessions. | **Active** |
-| **Windows fleet node** | Windows PC `[REDACTED: model]` | Windows | General fleet member, woken on demand. | **Active, degraded**: offline at last audit, identity record conflicted |
+| **Windows fleet node** | Windows PC `[REDACTED: model]` | Windows | General fleet member, woken on demand. | **Active**: online on the mesh when checked |
 | **Field router (stealth portal)** | Small Linux box | Debian | Subnet router for a remote or roaming LAN. | **Planned / unverified**: in the design roster, not seen in recent audits |
 | **Reconditioned laptop fleet** | Reused Dell laptops of one family | Linux | Shares a reviewed software baseline, not machine IDs, keys, mesh state or network identities. Any disk image needs offline generalization before attachment; see [safe enrollment](safe-client-enrollment.md). | **In progress** |
 | **Repeat-build laptop** | Reconditioned Dell laptop | Linux | The next machine built from the golden master image. | **Planned** |
@@ -55,7 +57,7 @@ The reviewed inventory holds about 40 records. Roughly a third are compute, mobi
 | Function | Hardware class | What it does | Status |
 |---|---|---|---|
 | **Network controller** | TP-Link Omada hardware controller | Holds the network's configuration: segments, DHCP, Wi-Fi and access points. | **Active**. Its management API cannot set a few options, so those are set by hand in its web interface. |
-| **router router** | TP-Link Omada wired VPN router | Routing, static routes, firewall rules. | **Active** |
+| **Router** | TP-Link Omada wired VPN router | Routing, static routes, firewall rules. | **Active** |
 | **Switch and access points** | TP-Link Omada managed switch and EAP Wi-Fi access points | Segment the network and carry the mirror port. | **Active**; identities not individually verified by the AI |
 | **Edge enforcer** | Dell OptiPlex micro-PC (candidate), to sit between the uplinks and the router | Dual-uplink (satellite plus cellular) firewall, intrusion prevention, DNS filtering, transparent proxy and mirror telemetry. Fails closed. | **Planned**: hardware not yet placed in line |
 | **Controller migration** | Same micro-PC | Moves the controller software into a container on the enforcer so the hardware controller can retire. | **Planned** |
@@ -66,7 +68,7 @@ The reviewed inventory holds about 40 records. Roughly a third are compute, mobi
 
 | Function | Hardware class | What it does | Status |
 |---|---|---|---|
-| **Mobile approvers** (phone and tablet) | Android phone and Samsung Galaxy tablet | Approve or deny AI actions, approve new mesh routes, and wake or reboot a client in the field. | **Active** (phone); the tablet shows as offline at times |
+| **Mobile approvers** (phone and tablet) | Android phone and Samsung Galaxy tablet | Approve or deny AI actions, approve new mesh routes, and wake or reboot a client in the field. | **Active**: both online when checked. Decisions from the phone are confirmed; the tablet is not yet tested |
 | **Tablet dashboard** | Samsung Galaxy tablet | Secondary approver, also used as a status dashboard display. | **Active**, intermittent |
 | **Limited watch client** | Smartwatch | Wrist-worn, glanceable network state and read-only status. | **Active in policy**, light use |
 | **Mobile quarantine buffer** | Retired Samsung Galaxy phone | A scanning and landing drive. Files arrive, get virus-scanned, and pass on to the orchestrator for review. | **Planned** |
@@ -108,7 +110,7 @@ flowchart TB
     subgraph Edge["Edge"]
         Scout["Edge scout / console"]
         Medic["Mobile medic client"]
-        Hub["Windows hub<br/>mirror-port relay"]
+        Hub["Windows hub<br/>voice and local model"]
         Portable["Portable router"]
         Backup["Backup portable router<br/>+ cellular hotspot (planned)"]
     end
@@ -117,9 +119,11 @@ flowchart TB
         GW["router + switch + APs"]
         IoT["IoT sandbox segments"]
     end
-    Scout -- Ingress drop folder --> Brain
+    Scout -- Ingress drop folder --> Vault
     Medic -- telemetry --> Brain
-    Hub -- neighbour data --> Brain
+    Hub -- health --> Brain
+    Hub -- looks up notes --> Vault
+    GW -- mirror port copy --> Brain
     Brain -- poll, read-only --> Ctl
     Hub -. relay if direct path fails .-> Ctl
     Ctl --- GW --- IoT
@@ -150,15 +154,14 @@ flowchart TB
 - A weekly maintenance window with a wake-up beforehand.
 - A weekly auditor review.
 - Frequent health, signal-tuning and IoT-guard checks, and daily fleet discovery.
-- Hourly sync of the shared repository.
+- Sync of the shared repository every 30 minutes.
 
 ## One pulse for every client, current and future
 
 The starter kit includes a standard-library [node_pulse.py](../starter-kit/src/node_pulse.py) for supported Linux and Windows environments. Availability and permissions vary by device; installation, configuration and observed delivery must be verified separately. A pulse can write a local machine-readable snapshot and send state-change notifications through the [shared notification path](ntfy-alerts.md). Android and other platforms are not established as supported node-pulse targets by this documentation; no claim is made that every listed client runs the tool.
 
 ## Known open issues (honest status)
-- Remote shell access to several clients is blocked on their side, and fingerprints are pinned only when supplied out of band.
-- Some inventory records conflict on identity, so dispatch to those clients is disabled until a person confirms them.
+- One laptop has not been reachable recently.
+- Clients whose identity record is in conflict receive no work until a person confirms them.
 - A few controller options cannot be set through its API and need the web interface.
-- A credential found in a service file was quarantined and still needs rotating.
 - The security-training simulation (honeypot segment, tarpit, quarantine, thermal breaker) was run as a dry run only. None of it is applied to the live network.

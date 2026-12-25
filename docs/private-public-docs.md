@@ -18,6 +18,16 @@ service, call an LLM, or grant Seravo-0 filesystem permissions. Its local knowle
 can be consumed by a separately configured read-only retrieval adapter; that model
 integration remains an explicit deployment task.
 
+```mermaid
+flowchart LR
+    Priv["Private Markdown"] --> Stage["Stage<br/>(names masked)"]
+    Stage --> Scan{"Privacy check"}
+    Scan -->|leak found| Fix["Fix source or map"] --> Stage
+    Scan -->|clean| Person["Person reviews"]
+    Person -->|approved| Pub["Public Markdown"]
+    Priv --> Index["Local knowledge index<br/>(stays private)"]
+```
+
 ## Private configuration
 
 Create three **separate, non-overlapping directories**: private Markdown root, public

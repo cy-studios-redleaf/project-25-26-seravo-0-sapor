@@ -1,5 +1,7 @@
 # Architecture
 
+For what runs now, see [current status](current-status.md).
+
 **Target architecture, not deployment evidence.** The public [starter kit](../starter-kit/README.md) implements a smaller local/fleet subset. Its [project monitor](monitoring-and-protection.md#local-project-maintenance) checks local files and reviewed evidence; it does not deploy or directly observe the layers below.
 
 ## Layers
@@ -12,12 +14,24 @@
 | Decide | Approve or deny consequential actions | Mobile approvers |
 | Act | Apply approved changes to the network | AI orchestrator, router and controller host |
 
+```mermaid
+flowchart LR
+    Sense["Sense<br/>controller, laptops,<br/>switch mirror port"] --> Think["Think<br/>monitors and local models"]
+    Think --> Decide{"Consequential?"}
+    Decide -->|no| Act["Act<br/>small, bounded steps"]
+    Decide -->|yes| Person["Owner decides"]
+    Person -->|approved| Act
+    Think --> Remember["Remember<br/>archive and knowledge"]
+    Act --> Remember
+    Remember -.->|context| Think
+```
+
 ## Connectivity model
 
 - **LAN first, mesh fallback.** Clients prefer the physical wired network for internal traffic. If the local link fails, they fall back to the encrypted mesh overlay.
 - **One site router per site.** Only designated machines advertise subnet routes. Mobile devices never act as routers, which prevents routing loops.
 - **Isolated sandbox.** Untrusted or unknown devices live on their own network segment, away from servers and workstations.
-- **Direct link to the vault.** Logs and audits move to the archivist over a dedicated wired link rather than the shared network.
+- **Vault.** Today the vault is a separate disk inside the orchestrator. A dedicated machine on its own direct link is planned.
 
 More detail, including updates and off-site machines: [mesh-and-updates.md](mesh-and-updates.md).
 
@@ -40,6 +54,6 @@ The fleet avoids a one-size-fits-all operating system. Linux (Pop!_OS) carries t
 
 ## Models
 
-- The orchestrator runs the larger local models.
+- The orchestrator holds several local models but has no graphics card, so long prompts go to the Windows hub. See [sharing work between the models](ai-team.md#sharing-work-between-the-two-local-models).
 - Scouts are designed to talk to the orchestrator rather than run heavy models themselves. Where a scout runs a model locally, it is a small, quantised one.
 - The creative node runs its own separate model.

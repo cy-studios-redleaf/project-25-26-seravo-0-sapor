@@ -20,5 +20,8 @@
 | Polling | The hub asks a controller or client for its state, instead of waiting to be told. |
 | State-change alert | An alert sent only when something changes, not each time it is checked. |
 | Spool | A small on-disk queue that holds notifications that could not be delivered until the next send. |
+| Review queue | The list of problems waiting for a decision, with repeats grouped. |
+| Masked feed | The public copy of notifications, with names replaced by roles. |
+| Wake word | The phrase that makes the voice device start listening. |
 | Failover | Switching to a standby path, such as a cellular uplink, when the main one fails. |
 | Host-key pinning | Verifying a machine's SSH fingerprint out of band before trusting it. |

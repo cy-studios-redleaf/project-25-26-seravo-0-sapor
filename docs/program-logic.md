@@ -12,7 +12,7 @@ The system is a set of small, single-purpose Python programs rather than one lar
 |---|---|
 | **Transitions, not pings** | Each run compares live data with a cached last-known state, and acts only on a real change: a device that left the network, not one that is briefly asleep. The first run seeds the cache and sends nothing. The cache is versioned, so its format can change safely. |
 | **Scheduler at the OS level** | Timing comes from systemd timers, not sleep loops inside Python. That gives predictable schedules, restart on failure, and per-job logs, with little code to maintain. |
-| **Read first, write later** | Watchers only read. Anything that changes the network needs an explicit apply step and a backup. |
+| **Read first, write later** | Watchers only read. Tools that change something need an explicit apply step; two bounded reconnect helpers have it switched on. |
 | **Glue in shell** | Bash and PowerShell handle bootstrapping, credential hand-off to a script (never stored in it) and Windows-native health queries. Python does the reasoning. |
 
 A runnable, simplified version of the same pattern is in the [starter kit](../starter-kit/README.md).
@@ -23,8 +23,8 @@ A runnable, simplified version of the same pattern is in the [starter kit](../st
 |---|---|
 | **Network controller API (TP-Link Omada)** | The main view of the physical layer: connected clients, segment membership, signal strength, access point, uplink and failover state. Read through a local API account. The controller's self-signed certificate is exported and trusted explicitly, so TLS checking stays on. |
 | **Tailscale command line, JSON output** | The overlay peer list gives cryptographic reachability of each client even where ICMP ping is blocked. Parsed from the tool's JSON output. |
-| **ntfy** | Outbound publishing only: a formatted JSON message to a private topic. See [ntfy-alerts.md](ntfy-alerts.md). |
-| **Windows-native queries** | A PowerShell agent on the Windows hub reports health and relays switch mirror-port data. |
+| **ntfy** | Formatted messages to private topics, plus button replies that record a decision. See [ntfy-alerts.md](ntfy-alerts.md). |
+| **Windows-native queries** | A PowerShell agent on the Windows hub reports health. Switch mirror-port data is captured by the orchestrator. |
 
 Together they cover the physical network, the overlay and the clients. Any gap between them (a device on the network but not on the overlay, for example) is itself reported. "Complete visibility" is the aim, and the reports list what is not yet covered.
 
@@ -34,13 +34,22 @@ These sources are integration targets, not proof of coverage. The public kit dir
 
 | Tier | Who | What they do |
 |---|---|---|
-| 1 | Cloud assistants (Gemini, GitHub Copilot) | Diagnose from logs, act as prompt architects and write structured, minified JSON work orders. Advisory only. |
+| 1 | Cloud assistants (Claude, Gemini, Microsoft Copilot, GitHub Copilot) | Diagnose from logs, act as prompt architects and write structured, minified JSON work orders. Advisory only. |
 | 2 | Seravo-0 (local) | Decides whether an approved job runs, and records the outcome. |
 | 3 | Aider with a local code model | Makes small, bounded repairs inside Seravo-0's own workspace. Not accepted until checks pass and the diff has been reviewed. |
 
 The hand-off format is fixed: minified JSON, absolute paths, labelled code blocks, a full stack trace for failures, and the acting agent named in every log line. See [ai-team.md](ai-team.md).
 
-**Cloud and local.** Cloud models are used today for hard reasoning, code review and drafting infrastructure code. Local inference (Ollama) runs on the Linux compute nodes, and a local vector store backs retrieval from past incidents, the fleet standards and archived notes. The direction is more local, less cloud. See [principles.md](principles.md).
+```mermaid
+flowchart LR
+    Cloud["Cloud assistants<br/>(advice and drafts)"] --> Check["Tests and review"]
+    Check --> Repo["Reviewed repository"]
+    Fail["Failed job"] --> Queue["Bounded repair queue"] --> Local["Local code model"]
+    Local --> Check
+    Repo -->|every 30 minutes| Clients["Linux clients"]
+```
+
+**Cloud and local.** Cloud models are used today for hard reasoning, code review and drafting infrastructure code. Local inference (Ollama) runs on the orchestrator and the Windows hub, and a local vector store backs retrieval from past incidents, the fleet standards and archived notes. The direction is more local, less cloud. See [principles.md](principles.md).
 
 ## 4. Supporting pieces
 

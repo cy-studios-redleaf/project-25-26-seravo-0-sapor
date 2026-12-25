@@ -8,6 +8,34 @@ A private mesh network design with an AI at its centre. Seravo-0 is the intended
 
 **Public implementation boundary.** The runnable [starter kit](starter-kit/README.md) provides fleet probes, heartbeat files, optional ntfy delivery, opt-in Wake-on-LAN and a read-only local project/evidence checker. The broader architecture and historical role/status descriptions below are not current deployment evidence. Installation leaves units disabled by default; only explicit adopter `deploy --apply --enable` requests activation (the legacy wrapper never enables). Installation does not provide external connectors or prove live service health. See [project maintenance](docs/monitoring-and-protection.md#local-project-maintenance) for fresh evidence requirements.
 
+## Live notification stream
+
+[**Open the live stream**](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) · [feed data (JSON)](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/status.json) · [privacy rules](docs/public-status.md)
+
+[![fleet nodes](https://img.shields.io/endpoint?url=https%3A%2F%2Fcy-studios-redleaf.github.io%2Fproject-25-26-seravo-0-sapor%2Fbadge-nodes.json&cacheSeconds=300)](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) [![masked notifications](https://img.shields.io/endpoint?url=https%3A%2F%2Fcy-studios-redleaf.github.io%2Fproject-25-26-seravo-0-sapor%2Fbadge-feed.json&cacheSeconds=300)](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/)
+
+[![Latest role-masked notifications, refreshed automatically](docs/feed.svg)](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/)
+
+This is a masked copy of the notifications the owner's phone receives. Real names and addresses are replaced with roles such as "hub" or "client". It updates at most once an hour, and only while the publisher is running, so check the age shown on each item. GitHub may also show an older copy of the image.
+
+![How a notification reaches the phone and the public feed](docs/diagrams/notification-stream.svg)
+
+## How it works today
+
+**The fleet by role.** Dotted lines are backups or planned links.
+
+![The fleet by role](docs/diagrams/fleet-today.svg)
+
+**From an alert to a decision.**
+
+![From an alert to a decision](docs/diagrams/alert-to-decision.svg)
+
+**A spoken question.**
+
+![A spoken question, with a backup model](docs/diagrams/spoken-question.svg)
+
+These describe the private deployment on 25 December 2026. What was tested is listed in [current status](docs/current-status.md), and more diagrams are in [illustrations](docs/illustrations.md).
+
 ### Key scope of this implementation
 
 - **Evidence-based active project monitoring:** [project_monitor.py](starter-kit/src/project_monitor.py) checks local file fingerprints, reviewed Markdown hashes and manually supplied check/connector evidence. [daily_status.py](starter-kit/src/daily_status.py) reports project health, last successful check, pending/failed checks, documentation review needs and connector prerequisites. Missing, stale or invalid evidence means attention, never `ALL GREEN`.
@@ -91,20 +119,20 @@ See [docs/workflow.md](docs/workflow.md) for the detail.
 
 ## The clients, by function
 
-Full detail, hardware by vendor and family, and interaction rules are in [docs/fleet-clients.md](docs/fleet-clients.md). Status labels below reflect historical descriptions, not fresh observations made by this repository's monitor.
+Full detail, hardware by vendor and family, and interaction rules are in [docs/fleet-clients.md](docs/fleet-clients.md). Status labels were corrected on 25 December 2026; they are not live observations.
 
 | Function | What it does | Status |
 |---|---|---|
 | AI orchestrator (Dell Precision laptop, headless) | Runs Seravo-0, the sandbox and short-term memory. The central brain. | Active |
-| Edge scout / operator console (Dell Precision laptop) | Operator console and Ingress drop folder. Template for new clients. Also a mesh subnet router. | Active |
-| Windows hub and mirror-port relay | Relays switch mirror-port data and stands in as the controller relay. | Active, degraded (access blocked) |
+| Edge scout / operator console (Dell Precision laptop) | Operator console, Ingress drop folder and voice device. Template for new clients. | Active |
+| Windows hub | Runs the voice service and the faster local model; can relay to the controller. | Active |
 | Mobile Linux medic client | Reports telemetry every five minutes. Restricted by policy. | Active |
 | Network controller, router, switch, access points (TP-Link Omada) | Segments, DHCP, Wi-Fi and routing. | Active |
 | Portable router (GL.iNet, OpenWrt) | Brings a roaming LAN into the mesh. | Active, intermittent |
 | Backup portable router (TP-Link) with cellular hotspot | Standby internet path if the satellite uplink has problems. | Planned |
 | Mobile approvers | Android phones and a Samsung Galaxy tablet used to approve or deny AI actions. | Active |
 | Long-term archivist (local vault) | Write-once vault for logs, audits and history. | Active |
-| Windows fleet node | General fleet member, woken on demand. | Active, degraded (offline, identity conflict) |
+| Windows fleet node | General fleet member, woken on demand. | Active |
 | Golden-master laptop fleet | Reconditioned Dell laptops stamped from one image. | In progress |
 | Edge enforcer (Dell OptiPlex micro-PC candidate) | In-line firewall, intrusion prevention and DNS filtering. Fails closed. | Planned |
 | Controller migration | Controller software moves onto the edge enforcer. | Planned |
@@ -118,9 +146,9 @@ Full detail, hardware by vendor and family, and interaction rules are in [docs/f
 
 More in the [roadmap](docs/roadmap.md).
 
-## Architecture at a glance
+## Target architecture
 
-This diagram is conceptual. The public kit does not provide a phone approval
+This is the long-term design; for what runs now, see [how it works today](#how-it-works-today). This diagram is conceptual. The public kit does not provide a phone approval
 receiver or establish that a private decision interface is available.
 
 ```mermaid
@@ -148,7 +176,7 @@ The following are broader design/private-system descriptions, not assurances tha
 - **Escalation.** An uplink drop is priority 5 (urgent) and says whether the router failed over or every uplink is down. Ordinary LAN and Wi-Fi connections are default-priority information.
 - **Signal optimiser.** Finds Wi-Fi clients with a weak signal (below about -75 dBm) and forces reconnects at 15, 30 and 60 minutes so they land on a stronger access point. Persistent weak signals are marked as settled.
 - **IoT guard.** Patrols the isolated IoT segment for devices that vanished or are stuck on a link-local (169.254) address, triggers a reconnect and audits the address reservations.
-- **Fleet healer.** Watches the mesh peers and sends Wake-on-LAN when a critical node drops, with a cooldown to avoid alert fatigue.
+- **Fleet healer.** Checks the fleet and sends Wake-on-LAN when a critical node drops, with a cooldown to avoid alert fatigue.
 - **Fleet autosync.** Pushes the reviewed scripts, scheduled-job definitions and prompts to every adopted Linux client every 30 minutes, so the whole fleet learns new protocols together.
 - **Credential hygiene goals.** Keep passwords, keys and private certificates out of tracked files and history. The broader design calls for an owner-only credential loader, secret quarantine, independently verified SSH host keys and explicit controller-certificate trust. Those mechanisms and any historical cleanup are not guaranteed by this public kit.
 - **Still to come.** Edge scout clients, the edge enforcer, burst compute and spare nodes (asleep by default, woken for heavy model work), the backup portable router with a cellular hotspot, and the creative and failover node that keeps the writing workspace apart from the security mesh. See the [roadmap](docs/roadmap.md).
@@ -203,13 +231,7 @@ The [reports widget](starter-kit/src/ntfy_reports.py) can poll configured topics
 
 **See the role-masked notification mirror:** the [anonymized status display](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) retains recognized task details, measurements, urgency and coarse age. Client names, addresses and hardware identities become roles or device types; credentials, private links and approval codes are excluded. Open follow-ups are distinguished from unanswered reviews. Task descriptions and activity can still reveal operational information. Schema and privacy rules: [docs/public-status.md](docs/public-status.md).
 
-**Status display links** — images may be cached, stale or unavailable; their presence does not verify current delivery:
-
-[![fleet nodes](https://img.shields.io/endpoint?url=https%3A%2F%2Fcy-studios-redleaf.github.io%2Fproject-25-26-seravo-0-sapor%2Fbadge-nodes.json&cacheSeconds=300)](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) [![masked notifications](https://img.shields.io/endpoint?url=https%3A%2F%2Fcy-studios-redleaf.github.io%2Fproject-25-26-seravo-0-sapor%2Fbadge-feed.json&cacheSeconds=300)](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/)
-
-[![Latest role-masked notifications, refreshed automatically](docs/feed.svg)](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/)
-
-A README cannot run scripts, so anything interactive (like a chat field) lives on the [status display site](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/); the badges and the feed image above are regenerated by the same masked publisher that updates the display.
+The latest masked feed is shown at the [top of this page](#live-notification-stream). A README cannot run scripts, so anything interactive lives on the [status display site](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/); the badges and the feed image above are regenerated by the same masked publisher that updates the display.
 
 ## Software and platform
 

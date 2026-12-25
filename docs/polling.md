@@ -13,22 +13,33 @@ Nothing in this network is trusted to report on its own. The hub polls, the clie
 | **Client heartbeat** | Client to hub | Small health file (load, memory, disk, time) written locally and collected by the hub. Silence means trouble. |
 | **Hub pushes to clients** | Hub to clients | Reviewed scripts, standards and catalog, synced on a schedule over pinned-key SSH. Credentials are never copied. |
 
-A fifth path runs sideways: the Windows hub watches the switch mirror port and hands its neighbour data to the vault, and acts as a relay to the controller if the direct path fails.
+A fifth path runs sideways: the orchestrator receives a copy of switch traffic through a mirror port. The Windows hub can act as a relay to the controller if the direct path fails.
 
 ## Polling timetable
+
+Checked against the private deployment's job list on 25 December 2026.
 
 | What is checked | Who checks | How often | Output |
 |---|---|---|---|
 | Client joins and leaves, mesh peers, uplink state | Client alert watcher | Every 2 minutes | Push on change only |
-| router telemetry: bottlenecks and anomalies | router sentinel | Every 3 minutes | Push on change only |
+| Mesh presence | Mesh monitor (read-only, no repair) | Every 3 minutes | Push on change only |
+| Router attack-defence events | Attack watch | Every 15 minutes | Push on change only |
+| Network stability | Stability report | Every 15 minutes | Local record, AI review every 3 hours |
 | Fleet reachability and wake-up | Fleet healer | Every 5 minutes | Push when something recovers or does not |
-| Weak-signal Wi-Fi clients | Signal optimiser (dry-run unless applied) | Every 5 minutes, staged at 15, 30 and 60 minutes | Push on reconnect |
-| IoT reconnect watch | IoT guard | Every 5 minutes | Push when absent, failed, or rejoined |
-| Mirror-port status from the Windows hub | Hub pull | Every 5 minutes | Status file for the unknown-device watcher |
+| Weak-signal Wi-Fi clients | Signal optimiser (switched on) | Every 5 minutes, staged at 15, 30 and 60 minutes | Push on reconnect |
+| IoT reconnect watch | IoT guard (switched on) | Every 5 minutes | Push when absent, failed, or rejoined |
+| New alerts for review | Review collector | Every 2 minutes | One item per problem |
+| Decisions from the phone | Approval reader | Every 30 seconds | Decision recorded |
+| Notification history | History job | Every 10 minutes | Searchable log, routine items kept 90 days |
+| Switch mirror port | Orchestrator capture | Every 5 minutes | Snapshot for the unknown-device watcher |
+| Windows hub interface status | Hub pull | Every 5 minutes | Status file |
 | Mobile medic client telemetry | Client heartbeat | Every 5 minutes | Health file; hub flags silence |
 | Script and standard sync to clients | Fleet autosync | Every 30 minutes | Push only when a node's result changes |
 | Script registry refresh | Registry job | Hourly | Searchable catalog |
 | Link speed and satellite dish stats | Speed poller | Every 4 hours | Push report |
+| Hardware cards per client | Hardware collector | Every 3 hours | Push |
+| Public masked snapshot | Snapshot job | Prepared every 2 minutes | Published at most hourly |
+| Archive index | Index job | 05:23 | Searchable archive |
 | Nightly audit with AI analysis | Nightly audit | 02:00 | Archived report and push |
 | Log rotation | Log rotator | 03:30 | Quiet, warns if a log is filling |
 | Morning briefing | Morning report | 07:00 | Push |
@@ -82,7 +93,7 @@ sequenceDiagram
 - **Seed reachability state.** The kit's first run records up/down state without up/down alerts. A reachable client with a configured heartbeat that is missing, invalid or old can still produce a stale-heartbeat alert on that run.
 - **Wake only what may be woken.** Only clients marked wake-required are woken. Mobile clients are woken only on explicit request.
 - **Fail closed.** Conflicting or missing evidence stops the action and asks a person.
-- **Dry-run by default.** Optimisers and healers print what they would do until an apply flag is given.
+- **Dry-run by default.** Tools print what they would do until an apply flag is given. The signal optimiser and IoT guard have been given that flag in the private deployment.
 - **Certificate checks stay on.** The controller is reached directly first, then through the Windows relay, never with verification turned off.
 - **Cost guard.** Cloud assistants sit behind a token circuit breaker so a loop cannot run up a bill.
 

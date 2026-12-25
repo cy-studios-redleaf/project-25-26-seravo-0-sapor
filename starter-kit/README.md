@@ -18,6 +18,16 @@ It does not include any AI model, network controller integration or the author's
 
 Read [SCRIPT_GUIDE.txt](SCRIPT_GUIDE.txt) for every Python/shell script's blocks, inputs, outputs, prerequisites and side effects.
 
+```mermaid
+flowchart LR
+    Client["Each client<br/>heartbeat and pulse"] --> Hub["Hub<br/>fleet_poll.py"]
+    Hub --> State["State files"]
+    State --> Daily["daily_status.py"]
+    Hub -->|on change| Ntfy["ntfy (optional)"]
+    Daily --> Ntfy --> Phone["Your phone"]
+    Hub -.->|only with --apply| Wake["Wake-on-LAN"]
+```
+
 ## What is in the box
 
 ```

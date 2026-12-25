@@ -18,30 +18,9 @@
 
 ## How the parts fit today
 
-```mermaid
-flowchart TB
-    subgraph People["People"]
-        Phone["Phone and tablet"]
-        Voice["Voice device"]
-    end
-    subgraph Core["Orchestrator"]
-        Mon["Monitors and scheduled jobs"]
-        Review["Private review page"]
-        Know["Knowledge and archive"]
-        Slow["Local models, no graphics card"]
-    end
-    subgraph Hub["Windows hub"]
-        Talk["Voice service"]
-        Fast["Local model, small graphics card"]
-    end
-    Laptops["Linux laptops"] -- health reports --> Mon
-    Net["Network controller"] -- read-only polling --> Mon
-    Mon -- alerts --> Phone
-    Phone -- decisions --> Review
-    Voice --> Talk --> Fast
-    Talk -- looks up notes --> Know
-    Talk -. backup .-> Slow
-```
+![The fleet by role](diagrams/fleet-today.svg)
+
+See also the [live notification stream](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) and [more diagrams](illustrations.md).
 
 ## Lessons from this month
 

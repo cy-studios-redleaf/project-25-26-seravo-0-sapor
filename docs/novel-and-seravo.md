@@ -4,8 +4,8 @@ This note avoids story details on purpose. It lists connections worth exploring 
 
 ## What is known
 - The novel is a long-running sci-fi/fantasy project that is being revived with the help of a local LLM.
-- It has its own machine, kept apart from the security network, with a creative model and a writing workspace.
-- That machine is also the high-availability backup for Seravo-0, so the creative and protective sides depend on each other.
+- It is planned to have its own machine, kept apart from the security network, with a creative model and a writing workspace.
+- That machine is also meant to be the high-availability backup for Seravo-0, so the creative and protective sides depend on each other.
 - The archivist role keeps the novel's versions and research notes alongside the network history.
 
 ## Planned author tooling

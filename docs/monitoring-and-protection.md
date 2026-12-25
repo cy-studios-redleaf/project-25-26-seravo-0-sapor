@@ -1,6 +1,6 @@
 # Monitoring and protection
 
-**Scope:** the protection and controller automation below describe the broader target/private system, not a verified public deployment. The [starter kit](../starter-kit/README.md) implements only the documented local/fleet subset; timer activation requires explicit operator approval. Its read-only [project monitor](#local-project-maintenance) checks local files and evidence, not live controller, AI, controller adapter or security services.
+**Scope:** the protection and controller automation below describe the private system and its target design. The edge enforcer and weekly auditor are planned; what runs today is in [current status](current-status.md). The [starter kit](../starter-kit/README.md) implements only the documented local/fleet subset; timer activation requires explicit operator approval. Its read-only [project monitor](#local-project-maintenance) checks local files and evidence, not live controller, AI, controller adapter or security services.
 
 ## Evidence-based project maintenance
 
@@ -35,7 +35,18 @@
 - **Fleet healer.** Watches the mesh peer list and sends a Wake-on-LAN packet when a critical node drops, with a cooldown to prevent alert fatigue.
 - **Fleet autosync.** Pushes the reviewed scripts, scheduled-job definitions and prompts to every adopted Linux client every 30 minutes, so the fleet learns new protocols together.
 
-All of these are dry-run until applied. Diagrams: [illustrations.md](illustrations.md).
+```mermaid
+flowchart LR
+    Watch["Watchers<br/>(read-only)"] --> Kind{"What changed?"}
+    Kind -->|weak Wi-Fi or lost<br/>smart device| Nudge["Ask it to reconnect<br/>(limited retries)"]
+    Kind -->|sleeping machine<br/>marked for wake| Wake["Send wake signal<br/>(with cooldown)"]
+    Kind -->|anything else| Alert["Alert the owner"]
+    Nudge --> Alert
+    Wake --> Alert
+    Alert --> Decide["Owner decides"]
+```
+
+Each tool defaults to a dry run. In the private deployment the signal optimiser and IoT guard are switched on. The mesh monitor only watches. Diagrams: [illustrations.md](illustrations.md).
 
 ## Credential hygiene
 - **Zero-trust storage goal.** Keep passwords, API keys and private certificates out of tracked files and history. Private-system scripts may use an owner-only credential loader outside the repository `[REDACTED: location]`; the starter kit reads ntfy settings from its private environment file. Neither is proof that historical secrets were removed or rotated.

@@ -1,0 +1,9 @@
+flowchart LR
+    Src["Network, laptops<br/>and scheduled jobs"] --> Mon["Monitors on the<br/>orchestrator"]
+    Mon --> Priv["Private notification<br/>stream"]
+    Priv --> Phone["Phone and tablet"]
+    Priv --> Hist["Searchable history<br/>(90 days, longer for<br/>major events)"]
+    Priv --> Mask["Replace names and<br/>addresses with roles"]
+    Mask --> Check{"Anything<br/>private left?"}
+    Check -->|yes| Stop["Not published"]
+    Check -->|no| Pub["Public feed<br/>(at most hourly)"]

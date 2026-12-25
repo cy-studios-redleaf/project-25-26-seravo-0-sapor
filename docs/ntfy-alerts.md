@@ -33,6 +33,22 @@ Body:     markdown
             *<site> · <host> · <timestamp>*
 ```
 
+## The path of a message
+
+```mermaid
+flowchart LR
+    Job["Monitor or client pulse"] --> Fmt["Shared formatter"]
+    Fmt --> Send{"Delivered?"}
+    Send -->|yes| Server["ntfy server"]
+    Send -->|no| Spool["Local queue"]
+    Spool -->|retry| Send
+    Server --> Phone["Phone and tablet"]
+    Server --> Review["Review queue<br/>(private deployment)"]
+    Server --> Public["Masked public feed<br/>(private deployment)"]
+```
+
+The private deployment runs its own ntfy server, reachable only over the encrypted overlay. Recent masked messages are on the [live notification stream](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/).
+
 ## Event kinds and priorities
 
 | Kind | Fires when | Priority |
@@ -60,7 +76,7 @@ Three layers, from most to least frequent:
 
 1. **Events** (state changes): a device joined, an uplink dropped, a node woke. Within about two minutes of the change.
 2. **Reports** (scheduled): a morning briefing, a daily status, a hardware and a stack overview, a fleet census, a nightly audit with a short AI analysis, and a link-speed poll every few hours. See [polling.md](polling.md) for the timetable.
-3. **Approvals** are an architecture goal outside this public kit. Receiving or dismissing a notification is not an approval, and this kit does not provide an authenticated decision interface or verify a private deployment's behavior.
+3. **Approvals** run only in the private deployment: a request carries single-use buttons for agent review, later or not relevant. Closing a notification is not an approval. The public kit has no decision interface. See [command bridge](command-bridge.md).
 
 ## Reading the priority on a phone
 

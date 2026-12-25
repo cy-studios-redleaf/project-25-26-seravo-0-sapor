@@ -10,7 +10,7 @@
     main { max-width:1100px; margin:auto; } h1 { font-size:2rem; }
     a { color:#8ec5ff; }
     #incidents { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
-    #events { display:grid; gap:8px; }
+    #events { display:grid; gap:8px; max-height:75vh; overflow-y:auto; }
     article { background:#1b293d; padding:18px; border-radius:12px; overflow-wrap:anywhere; }
     .event { padding:12px 18px; } .event h3,.event p { margin:4px 0; }
     .event .meta { color:#bac8dc; font-size:0.85em; }
@@ -22,6 +22,8 @@
     .acknowledged { border-left:5px solid #d18ef8; }
     .p1,.p2 { border-left:5px solid #6ea8e0; } .p3 { border-left:5px solid #62d69a; }
     .p4 { border-left:5px solid #ffc266; } .p5 { border-left:5px solid #ff7a7a; }
+    .links a { margin-right:18px; } figure { margin:0 0 20px; } figure img { width:100%; height:auto; border-radius:12px; background:#fff; }
+    figcaption { color:#bac8dc; margin:0 0 8px; }
     footer,#state { color:#bac8dc; } button { padding:12px; font:inherit; cursor:pointer; }
   </style>
 </head>
@@ -30,6 +32,8 @@
   <h1>Seravo - anonymized fleet status</h1>
   <p>Notification meaning is retained; client names and network identities become roles or device types.
     Credentials, private links and approval codes are excluded.</p>
+  <p class="links"><a href="#events">Notification stream</a><a href="#diagrams">Diagrams</a>
+    <a href="https://github.com/cy-studios-redleaf/project-25-26-seravo-0-sapor">Project on GitHub</a></p>
   <button id="refresh" type="button">Refresh</button>
   <p id="state" role="status">Loading public snapshot...</p>
   <h2>Role-masked notification mirror</h2>
@@ -38,10 +42,19 @@
     Counts and activity patterns may still reveal aggregate information.</p>
   <section id="events" aria-label="Role-masked notification mirror"></section>
   <h2>Open incidents and follow-ups</h2><section id="incidents" aria-label="Review queue details"></section>
+  <h2 id="diagrams">How it works</h2>
+  <figure><figcaption>How a notification reaches the phone and this page</figcaption>
+    <img src="diagrams/notification-stream.svg" alt="Monitors send to a private stream; names are masked and checked before the public feed"></figure>
+  <figure><figcaption>The fleet by role. Dotted lines are backups or planned links.</figcaption>
+    <img src="diagrams/fleet-today.svg" alt="Laptops and network report to the orchestrator, which alerts the phone; the hub runs the voice service"></figure>
+  <figure><figcaption>From an alert to a decision</figcaption>
+    <img src="diagrams/alert-to-decision.svg" alt="Repeats are grouped, then the owner chooses agent review, dismiss or later"></figure>
+  <figure><figcaption>A spoken question</figcaption>
+    <img src="diagrams/spoken-question.svg" alt="The voice service looks up notes and asks the local model, with a backup model"></figure>
   <footer><p>Generic roles and keyed aliases, not real device identities. Snapshot only: this page cannot control devices.
     Refreshes every minute. A failed refresh retains the previous view and marks it unverified.</p>
     <p>Private text-command approvals and incident acknowledgment are implemented;
-      individual device actions are not all verified. Voice and model chat remain planned.
+      individual device actions are not all verified. Spoken questions are answered in the private deployment; spoken commands remain planned.
       <a href="https://github.com/cy-studios-redleaf/project-25-26-seravo-0-sapor/blob/master/docs/command-bridge.md">Command bridge: verified status and limitations</a>.
       Operational details and recovery copies stay private.</p></footer>
 </main>

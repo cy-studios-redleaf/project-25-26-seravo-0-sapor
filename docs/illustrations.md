@@ -4,7 +4,29 @@ Diagrams only show roles and flows. Names, addresses, schedules in exact form an
 
 **Architecture illustrations, not proof of deployment.** Controller watchers, relayed healing, autosync, ingest and AI repair are not included in the public kit. See the [script guide](../starter-kit/SCRIPT_GUIDE.txt) for implemented behaviour and [project maintenance](monitoring-and-protection.md#local-project-maintenance) for local evidence checks.
 
-## 1. The big picture
+**Live data:** the [masked notification stream](https://cy-studios-redleaf.github.io/project-25-26-seravo-0-sapor/) shows recent notifications by role.
+
+## 0. What runs today (25 December 2026)
+
+Images are drawn from the source files in [diagrams/](diagrams/). See [current status](current-status.md) for what was tested.
+
+### The fleet by role
+
+![The fleet by role](diagrams/fleet-today.svg)
+
+### The notification stream
+
+![How a notification reaches the phone and the public feed](diagrams/notification-stream.svg)
+
+### From an alert to a decision
+
+![From an alert to a decision](diagrams/alert-to-decision.svg)
+
+### A spoken question
+
+![A spoken question, with a backup model](diagrams/spoken-question.svg)
+
+## 1. The big picture (target design)
 
 ```mermaid
 flowchart TB
@@ -23,7 +45,7 @@ flowchart TB
         Ctl["Network controller"]
         IoT["IoT sandbox segment"]
         Scout["Edge scout / console"]
-        WinHub["Windows hub<br/>mirror-port relay"]
+        WinHub["Windows hub<br/>voice and local model"]
         Enf["Edge enforcer (planned)"]
     end
     subgraph Core["Seravo-0 core"]
@@ -40,11 +62,12 @@ flowchart TB
     Brain -- "read-only poll" --> Ctl
     Brain -- "probe, wake, heal" --> Scout
     Brain -- "probe" --> WinHub
-    WinHub -- "neighbour data" --> Brain
+    WinHub -- "health and note lookups" --> Brain
+    GW -- "mirror port copy" --> Brain
     Medic -- "heartbeat" --> Brain
     Portable -- "mesh" --> Brain
     Brain --> Ntfy -- "push (outbound HTTPS)" --> Phone
-    Phone -. "planned review, not a kit decision interface" .-> Brain
+    Phone -- "decisions" --> Brain
     Brain -- "bounded repair requests" --> Hands
     Brain -- "logs, audits" --> Vault
     Enf -. "sandbox logs" .-> Brain
@@ -52,8 +75,8 @@ flowchart TB
 
 ## 2. From a network event to a phone alert
 
-This is a proposed event flow, not a verified controller connector or proof of
-phone receipt. The public kit does not include this watcher.
+This watcher runs in the private deployment. The public kit does not include it, and a
+sent message is not proof that a phone received it.
 
 ```mermaid
 sequenceDiagram
@@ -121,7 +144,7 @@ flowchart TB
     end
 ```
 
-All three run dry-run until an apply flag is given. The healer only wakes clients marked wake-required.
+Each defaults to a dry run. In the private deployment the signal optimiser and IoT guard are switched on. The healer only wakes clients marked wake-required.
 
 ## 4. Credential hygiene
 

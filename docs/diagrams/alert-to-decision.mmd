@@ -1,0 +1,11 @@
+flowchart LR
+    Alert["Alert"] --> Same{"Same problem<br/>already waiting?"}
+    Same -->|yes| Join["Counted as a repeat"]
+    Same -->|no| Ask["Request sent<br/>to the phone"]
+    Ask --> Pick{"Owner's choice"}
+    Pick -->|agent| AI["Local model reviews<br/>(read-only)"]
+    Pick -->|dismiss| Close["Closed, record kept"]
+    Pick -->|later| Wait["Stays on the<br/>waiting list"]
+    AI -->|settled| Log["Logged for<br/>spot checks"]
+    AI -->|needs a person| Page["Review page and<br/>hourly summary"]
+    Page --> Final["Approve, deny<br/>or dismiss"]

@@ -2,7 +2,7 @@
 
 How the network controller's API, the mesh overlay and ntfy fit together. Endpoint paths, addresses, segment IDs, access point names, node names, file names and credentials are `[REDACTED]` or replaced by placeholders.
 
-**Design/private-system description, not a shipped connector.** No Omada API wrapper or controller/Windows relay is included in this public starter kit. The local [project monitor](monitoring-and-protection.md#local-project-maintenance) reads reviewed evidence and cannot establish live controller health by itself. The controller adapter is also planned/disabled; its [missing prerequisites](monitoring-and-protection.md#controller-connector) must be resolved before implementing any adapter.
+**Runs in the private deployment; not a shipped connector.** No Omada API wrapper or controller/Windows relay is included in this public starter kit. The local [project monitor](monitoring-and-protection.md#local-project-maintenance) reads reviewed evidence and cannot establish live controller health by itself. The controller adapter is also planned/disabled; its [missing prerequisites](monitoring-and-protection.md#controller-connector) must be resolved before implementing any adapter.
 
 ## 1. The controller API as the physical-layer sensor
 
@@ -13,9 +13,9 @@ Small Python wrappers talk to the TP-Link Omada controller through its local API
 | **Client records** | Controller-assigned name, hardware identity, current address and link type (wired or Wi-Fi). |
 | **Network list** | Maps a raw segment ID to its subnet and the name given in the controller, so alerts can say which segment a device is on. |
 | **Wi-Fi telemetry** | Per client: signal strength, a signal-quality level, connected time and the serving access point. |
-| **router WAN status** | Which uplinks are up, whether traffic failed over, or whether every uplink is down. |
+| **Router WAN status** | Which uplinks are up, whether traffic failed over, or whether every uplink is down. |
 
-The wrappers are read-only by default. Anything that changes the network needs an explicit apply.
+Most of these jobs only read. Two are switched on to act within fixed limits: the signal optimiser and the IoT guard may ask a client to reconnect.
 
 ## 2. Access point alignment (signal optimiser)
 
@@ -26,7 +26,7 @@ Devices on a multi-access-point site, such as phones or IoT gear after boot, oft
 3. **Settle.** If the client is still weak after the last nudge, its best signal is recorded as "settled" and it is left alone for about two weeks, so there is no endless reconnect loop.
 4. **Report.** A low-priority push says who was reconnected.
 
-It runs dry-run until an apply flag is given.
+The tool defaults to a dry run. In the private deployment it is switched on, so these reconnects do happen.
 
 ## 3. From controller data to a phone alert
 
@@ -37,7 +37,8 @@ flowchart LR
     Diff -- "transition only" --> Classify{"IoT or standard?"}
     Classify --> Fmt["Format the payload"]
     Fmt --> Prio{"Priority by kind"}
-    Prio --> Ntfy["ntfy topic"] --> Phone["Approver phone"]
+    Prio --> Ntfy["Private ntfy server"] --> Phone["Phone and tablet"]
+    Ntfy --> Rev["Review queue<br/>(repeats grouped)"]
     Diff -- "no change" --> Quiet["Nothing sent"]
 ```
 

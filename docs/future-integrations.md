@@ -1,6 +1,6 @@
 # Future integrations
 
-Everything on this page is **planned or at idea stage**. Nothing here is live. Each entry says what it is for, how it would fit the existing design, and what is still open. Exact devices, products, addresses and configurations are `[REDACTED]` or not yet chosen.
+Most of this page is **planned or at idea stage**. Three parts already run in the private deployment: spoken questions, the [two-way command bridge](command-bridge.md), and Home Assistant itself, which is not yet linked to the AI. Each entry says what it is for, how it would fit the existing design, and what is still open. Exact devices, products, addresses and configurations are `[REDACTED]` or not yet chosen.
 
 ## Rules every future integration follows
 
@@ -23,7 +23,7 @@ flowchart LR
     Voice --> Ingest["Ingest queue and archive"]
     Voice --> Author["Author workspace<br/>(creative node, planned)"]
     Dir["Directory service<br/>(planned)"] -. access .-> Author
-    S0 --> HA["Home automation<br/>(planned)"]
+    S0 --> HA["Home Assistant<br/>(running, link planned)"]
     Media["Media services<br/>(planned)"] --> S0
     Weather["Weather station<br/>(planned)"] --> HA
     Lidar["LiDAR presence sensing<br/>(planned)"] --> HA
@@ -51,7 +51,8 @@ flowchart LR
 - **Ingest.** The transcript goes into the same ingest queue as a saved chat, is archived, and is indexed into the vector memory so spoken context can be recalled later.
 - **Voice out.** A local text-to-speech voice could read alerts or answers aloud.
 - **Safety.** A spoken command is treated like any other message: information, not an order. A voice cannot approve a consequential action. Approval stays on the approver's phone.
-- **Open.** Hardware for capture, wake-word versus push-to-talk, which models, and how the speaker is identified.
+- **Today.** A wake word starts a spoken question, and the answer is read aloud using reviewed notes. See the [spoken question diagram](illustrations.md#a-spoken-question).
+- **Open.** Phone and tablet access, spoken commands, and how the speaker is identified.
 
 ## Author workspace: voice-assisted story development
 
@@ -76,14 +77,12 @@ The author workspace and the other nodes would sit under one identity and access
 
 ## Home automation control
 
-- **What.** A local home-automation hub (Home Assistant is the candidate) brings lights, plugs, thermostat and sensors under one roof.
+- **What.** Home Assistant, a local home-automation hub, brings lights, plugs, thermostat and sensors under one roof.
 - **Fit.** The hub sits on its own isolated segment. Seravo-0 first watches it (is it up, are its devices joining and rejoining). Control by the AI is a later step with a short list of allowed actions and human approval for anything consequential.
 - **Likely first uses.** Scenes and schedules, alerts that combine network and device state, and a status view on a wall or tablet display.
 - **Open.** Which devices are controllable, which protocols, and what the AI may do without asking.
 
 ## LiDAR
-
-I have read "lindar" as LiDAR (laser ranging). If you meant something else, tell me and I will change this section.
 
 - **What.** LiDAR sensors that measure distance and shape instead of recording images. Likely uses: presence and movement sensing for doors, yards and halls, room occupancy for home automation, and mapping a space.
 - **Why LiDAR rather than cameras.** It tells the system that something is there and where it is, without keeping anyone's picture. That fits the project's privacy stance.
@@ -228,4 +227,4 @@ Machine makes and models, protocols and pairing keys, control endpoints, geofenc
 
 ## Two-way command bridge (implemented, private)
 
-The private deployment has a text-command listener that stages supported network and fleet-node actions for a second confirmation. Individual actions are not all live-verified, target matching has known limitations, and cutting the management link can prevent remote recovery. Incident acknowledgment preserves history and allows zero-pending model reviews to be skipped. Voice input and arbitrary two-way model chat remain planned, not enabled by topic access. See the [verification status and limitations](command-bridge.md).
+The private deployment has a text-command listener that stages supported network and fleet-node actions for a second confirmation. Individual actions are not all live-verified. Unknown or ambiguous targets are refused, and cutting the management link can prevent remote recovery. Incident acknowledgment preserves history and allows zero-pending model reviews to be skipped. Spoken commands and open-ended model chat remain planned. See the [verification status and limitations](command-bridge.md).
