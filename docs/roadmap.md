@@ -13,7 +13,8 @@ Work follows this order.
 - **Automatic conversion** of saved chats and notes into searchable local knowledge.
 - **Quieter review queue**, with repeats grouped, and a repaired review page.
 - **Exact answers by voice** about equipment, network use, connections and the satellite link.
-- **Reconnecting a device by voice,** after a spoken yes. See [Jenny](jenny.md#the-one-thing-she-can-do).
+- **Reconnecting a device by voice,** after a spoken yes. See [Jenny](jenny.md#reconnect-a-device).
+- **Switching and dimming lights by voice.** See [Jenny](jenny.md#switch-the-lights).
 - **[RJ45 client link](https://github.com/cy-studios-redleaf/rj45-client-link):** the cable rescue procedure, published as its own guide.
 - **Cable-first Wi-Fi rule** on two wired machines (real cable pull still to be tested).
 
@@ -47,7 +48,7 @@ Details in [future-integrations.md](future-integrations.md): a second LLM (Serav
 - **Remote-desktop wall:** one screen showing every client session.
 
 ## Planned behaviour
-- **Spoken commands** such as opening a music player on a named computer. Reconnecting a television already works, with a spoken yes. Wider network changes would still need approval on the phone.
+- **Spoken commands** such as opening a music player on a named computer. Lights already work, and so does reconnecting a device after a spoken yes. Wider network changes would still need approval on the phone.
 - **Browser automation** on every client.
 - **Autonomous fleet behaviour:** clients update themselves, send thermal telemetry, and restart their own tunnels.
 - **Full-disk encryption and wake-on-LAN** on every client, with a standard weekly update window.

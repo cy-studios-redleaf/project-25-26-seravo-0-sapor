@@ -1,6 +1,6 @@
 # Jenny, the voice of the fleet
 
-**Jenny** is how you talk to the system. You ask out loud, and she answers out loud. She runs entirely on machines in the house. She looks things up, and she can do **one** thing: [reconnect a household device](#the-one-thing-she-can-do), after you say yes. She cannot change a setting, restart a machine or approve anything.
+**Jenny** is how you talk to the system. You ask out loud, and she answers out loud. She runs entirely on machines in the house. She looks things up, and she can do **two** things: [switch lights, and reconnect a household device](#the-two-things-she-can-do). She cannot change a system setting, restart a machine or approve anything.
 
 Her name comes from her voice, "Jenny", a free British English voice for the [Piper](https://github.com/OHF-Voice/piper1-gpl) speech program. [Seravo-0](seravo-0.md) watches the network. Jenny is the one who speaks for it.
 
@@ -45,10 +45,26 @@ She measures these when you ask. The language model is not involved.
 | "What's the TV's download rate?" | What it is using now, and what its link could carry |
 | "How is Starlink?" | Delay, loss, blocked sky, faults and the last speed test |
 | "How has Starlink been today?" | The same, plus the last 15 minutes and the last six speed tests |
+| "Is the TV online?" | Yes or no, and how it is connected |
+| "Which lights are on?" | Each light Home Assistant knows, on or off |
 
 The numbers count traffic inside the house as well as the internet. She sees devices, not apps, and she says so.
 
-## The one thing she can do
+## The two things she can do
+
+### Switch the lights
+
+![You ask, Jenny matches the words to a light, the orchestrator allows lights only, and Home Assistant sets it](diagrams/lights.svg)
+
+Say "Turn off the kitchen light", "Turn on the outdoor lights" or "Dim the living room light to 30 percent".
+
+- **Every word has to fit.** "Turn off the lights except the kitchen" and "in ten minutes" change nothing, and she says so. Obeying half of a request is worse than asking again.
+- **If several lights fit,** she lists them and asks which one.
+- **She reads the light back** and tells you what she saw. If Home Assistant does not show the change, she says that instead.
+- **Lights only.** The orchestrator refuses anything else, and stops after 40 requests in ten minutes.
+- **Asking first is a setting.** This house has it off for lights, because a wrong light is easy to put right. Leave it on if you prefer to say yes each time.
+
+### Reconnect a device
 
 ![You ask, Jenny finds the device and asks first, and two routes can reconnect it](diagrams/reconnect.svg)
 
@@ -93,8 +109,8 @@ If the Windows hub's model is down, a small backup model answers general questio
 
 ## What keeps her safe
 
-- **One action, and only after "yes".** Requests to restart, lock or shut something down are refused. The language model cannot start the action: fixed code matches your words.
-- **Known devices only.** Each microphone device proves who it is before it connects. Reconnecting must also be switched on for that device. She does not recognise voices, so anyone in the room can ask.
+- **Two actions, each with its own rule.** Reconnecting always needs a spoken "yes". Lights do not in this house. Requests to restart, lock or shut something down are refused. The language model cannot start either action: fixed code matches your words.
+- **Known devices only.** Each microphone device proves who it is before it connects. Each action must also be switched on for that device. She does not recognise voices, so anyone in the room can ask.
 - **Notes are information.** Nothing written in a note or an alert can give her an order.
 - **She can be wrong.** The model may misread a note or invent a reason. A live check says where its answer came from and when.
 
@@ -102,8 +118,7 @@ If the Windows hub's model is down, a small backup model answers general questio
 
 - **Two names.** Today she wakes to "Hey Jarvis", because that is the ready-made phrase in the listening program. The plan is for her to answer to **"Jenny"** or **"Seravo"**, whichever you say. Each name needs its own trained listening model, tested against ordinary conversation so she does not wake by accident.
 - **More live questions,** such as the busiest program on one of the project's computers. [Asking for live data](future-integrations.md#asking-for-live-data) lists what is left.
-- **More home actions,** such as turning a light on, each with its own rule about when to ask first.
-- **Home Assistant.** Questions about the house first, then a short list of approved actions.
+- **More home actions,** such as speakers and music, each with its own rule about when to ask first.
 - **More places to talk.** A page for the phone and tablet exists but has not been confirmed in daily use.
 - **Spoken requests that change something.** Not built. Any such request would need approval on a trusted device, never by voice alone.
 

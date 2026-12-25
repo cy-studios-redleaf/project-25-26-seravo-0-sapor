@@ -1,6 +1,6 @@
 # Future integrations
 
-Most of this page is **planned or at idea stage**. Four parts already run in the private deployment: spoken questions, some [live data by voice](jenny.md#who-is-using-the-internet), the [two-way command bridge](command-bridge.md), and Home Assistant. Jenny can ask Home Assistant to [reload its link](jenny.md#the-one-thing-she-can-do) to a device, and nothing more yet. Each entry says what it is for, how it would fit the existing design, and what is still open. Exact devices, products, addresses and configurations are `[REDACTED]` or not yet chosen.
+Most of this page is **planned or at idea stage**. Four parts already run in the private deployment: spoken questions, some [live data by voice](jenny.md#who-is-using-the-internet), the [two-way command bridge](command-bridge.md), and Home Assistant. Through Home Assistant, Jenny can [switch lights](jenny.md#switch-the-lights) and [reload its link](jenny.md#reconnect-a-device) to a device, and nothing more yet. Each entry says what it is for, how it would fit the existing design, and what is still open. Exact devices, products, addresses and configurations are `[REDACTED]` or not yet chosen.
 
 ## Rules every future integration follows
 
@@ -90,7 +90,7 @@ The author workspace and the other nodes would sit under one identity and access
 ## Home automation control
 
 - **What.** Home Assistant, a local home-automation hub, brings lights, plugs, thermostat and sensors under one roof.
-- **Fit.** The hub sits on its own isolated segment. Seravo-0 first watches it (is it up, are its devices joining and rejoining). Control by the AI is a later step with a short list of allowed actions and human approval for anything consequential.
+- **Fit.** The hub sits on its own isolated segment. Seravo-0 first watches it (is it up, are its devices joining and rejoining). Control comes from a short list of allowed actions, with human approval for anything consequential. [Lights by voice](jenny.md#switch-the-lights) came first and run today. The rest is planned.
 - **Likely first uses.** Scenes and schedules, alerts that combine network and device state, and a status view on a wall or tablet display.
 - **Open.** Which devices are controllable, which protocols, and what the AI may do without asking.
 
