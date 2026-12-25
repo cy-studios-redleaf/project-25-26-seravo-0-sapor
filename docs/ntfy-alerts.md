@@ -68,6 +68,12 @@ Three layers, from most to least frequent:
 2. **Reports** (scheduled): a morning briefing, a daily status, a hardware and a stack overview, a fleet census, a nightly audit with a short AI analysis, and a link-speed poll every few hours. See [polling.md](polling.md) for the timetable.
 3. **Approvals** run only in the private deployment: a request carries single-use buttons for agent review, later or not relevant. Closing a notification is not an approval. The public kit has no decision interface. See [command bridge](command-bridge.md).
 
+### What an approval looks like
+
+![Three phone screens: the question with three buttons, the receipt, and the review page](diagrams/phone-approvals.svg)
+
+This is a drawing, not a screenshot. The wording and buttons come from the private system, shortened to fit, and the details are invented. No button repairs or changes a device.
+
 ## Reading the priority on a phone
 
 | Priority | Phone behaviour (typical) | Use |

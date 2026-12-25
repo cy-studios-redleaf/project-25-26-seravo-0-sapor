@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="660" viewBox="0 0 1100 660" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif"><title>What an approval looks like on the phone</title><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1f5fa"/></linearGradient><filter id="s" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#22324a" flood-opacity=".22"/></filter><marker id="wired" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.6" markerHeight="6.6" orient="auto-start-reverse"><path d="M0 .6 L9.4 5 L0 9.4 L2.4 5 Z" fill="#2f6db5"/></marker><marker id="wifi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.6" markerHeight="6.6" orient="auto-start-reverse"><path d="M0 .6 L9.4 5 L0 9.4 L2.4 5 Z" fill="#0f9d8a"/></marker><marker id="mesh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M0 .6 L9.4 5 L0 9.4 L2.4 5 Z" fill="#7a4fc0"/></marker><marker id="flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.6" markerHeight="6.6" orient="auto-start-reverse"><path d="M0 .6 L9.4 5 L0 9.4 L2.4 5 Z" fill="#4a6585"/></marker><marker id="dash" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.6" markerHeight="6.6" orient="auto-start-reverse"><path d="M0 .6 L9.4 5 L0 9.4 L2.4 5 Z" fill="#8a97a8"/></marker></defs><style>.data{stroke-dasharray:10 8;animation:d 1.6s linear infinite}.wave{animation:w 1.8s ease-in-out infinite}@keyframes d{to{stroke-dashoffset:-36}}@keyframes w{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}@media (prefers-reduced-motion:reduce){.data,.wave{animation:none}}</style><rect x=".5" y=".5" width="1099" height="659" rx="18" fill="url(#bg)" stroke="#d5dfeb"/>
+<text x="1080" y="644" font-size="11" fill="#a9b8ca" text-anchor="end">○ ///</text>
+<text x="190" y="34" font-size="17" font-weight="700" fill="#14233a" text-anchor="middle">1. The question arrives</text>
+<text x="190" y="54" font-size="13" font-weight="400" fill="#4c627d" text-anchor="middle">one message for each problem</text>
+<rect x="30" y="70" width="320" height="560" rx="34" fill="#22324a" filter="url(#s)"/><rect x="40" y="80" width="300" height="540" rx="25" fill="#0e1722"/><circle cx="190" cy="95" r="5" fill="#22324a"/>
+<text x="60" y="100" font-size="12" font-weight="400" fill="#a9bed3" text-anchor="start">02:16</text>
+<text x="320" y="100" font-size="12" font-weight="400" fill="#a9bed3" text-anchor="end">ntfy</text>
+<rect x="48" y="118" width="284" height="412" rx="12" fill="#142232" stroke="#364b60"/>
+<text x="64" y="146" font-size="15" font-weight="700" fill="#e4ecf5" text-anchor="start">🗳️ REVIEW ONLY</text>
+<text x="64" y="166" font-size="15" font-weight="700" fill="#e4ecf5" text-anchor="start">Backup box left the network</text>
+<text x="64" y="192" font-size="13" font-weight="400" fill="#a9bed3" text-anchor="start">No device action by this reply.</text>
+<text x="64" y="210" font-size="13" font-weight="400" fill="#a9bed3" text-anchor="start">Client: backup box | IP: x.x.x.x</text>
+<text x="64" y="242" font-size="13" font-weight="700" fill="#92dcfd" text-anchor="start">What this is</text>
+<text x="64" y="260" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">A known device left the network.</text>
+<text x="64" y="288" font-size="13" font-weight="700" fill="#92dcfd" text-anchor="start">Why you&#x27;re asked</text>
+<text x="64" y="306" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">Disconnects of watched devices are</text>
+<text x="64" y="324" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">flagged when unusual.</text>
+<text x="64" y="352" font-size="13" font-weight="700" fill="#92dcfd" text-anchor="start">If vetted wrongly</text>
+<text x="64" y="370" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">A failing or unplugged device could</text>
+<text x="64" y="388" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">stay hidden.</text>
+<text x="64" y="416" font-size="13" font-weight="400" fill="#a9bed3" text-anchor="start">Buttons work once, for 24 hours.</text>
+<path d="M64 434 H316" stroke="#364b60"/>
+<text x="64" y="462" font-size="12.5" font-weight="700" fill="#92dcfd" text-anchor="start">Agent review</text>
+<text x="190" y="462" font-size="12.5" font-weight="700" fill="#92dcfd" text-anchor="middle">Human later</text>
+<text x="316" y="462" font-size="12.5" font-weight="700" fill="#92dcfd" text-anchor="end">Not relevant</text>
+<text x="64" y="490" font-size="11" font-weight="400" fill="#a9bed3" text-anchor="start">looks only</text>
+<text x="190" y="490" font-size="11" font-weight="400" fill="#a9bed3" text-anchor="middle">stays open</text>
+<text x="316" y="490" font-size="11" font-weight="400" fill="#a9bed3" text-anchor="end">closes it</text>
+<text x="550" y="34" font-size="17" font-weight="700" fill="#14233a" text-anchor="middle">2. You get a receipt</text>
+<text x="550" y="54" font-size="13" font-weight="400" fill="#4c627d" text-anchor="middle">after one press</text>
+<rect x="390" y="70" width="320" height="560" rx="34" fill="#22324a" filter="url(#s)"/><rect x="400" y="80" width="300" height="540" rx="25" fill="#0e1722"/><circle cx="550" cy="95" r="5" fill="#22324a"/>
+<text x="420" y="100" font-size="12" font-weight="400" fill="#a9bed3" text-anchor="start">02:16</text>
+<text x="680" y="100" font-size="12" font-weight="400" fill="#a9bed3" text-anchor="end">ntfy</text>
+<rect x="408" y="118" width="284" height="196" rx="12" fill="#142232" stroke="#364b60"/>
+<text x="424" y="146" font-size="15" font-weight="700" fill="#e4ecf5" text-anchor="start">🗳️ RECEIPT</text>
+<text x="424" y="172" font-size="13" font-weight="700" fill="#e4ecf5" text-anchor="start">AGENT: Backup box left the network</text>
+<text x="424" y="198" font-size="13" font-weight="400" fill="#a9bed3" text-anchor="start">Client: backup box | IP: x.x.x.x</text>
+<text x="424" y="226" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">• This item is now pending review</text>
+<text x="424" y="244" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">• The review queue updates within</text>
+<text x="424" y="262" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">   about 2 minutes</text>
+<text x="424" y="280" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">• No device action was taken by</text>
+<text x="424" y="298" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">   this reply</text>
+<rect x="408" y="336" width="284" height="116" rx="12" fill="#1b2b3d" stroke="#364b60"/>
+<text x="424" y="364" font-size="13" font-weight="700" fill="#92dcfd" text-anchor="start">What happens next</text>
+<text x="424" y="386" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">Seravo-0/2 reads the alert and a</text>
+<text x="424" y="404" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">fresh status check. If it is not sure,</text>
+<text x="424" y="422" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">the question comes back to you.</text>
+<text x="910" y="34" font-size="17" font-weight="700" fill="#14233a" text-anchor="middle">3. Or decide on a bigger page</text>
+<text x="910" y="54" font-size="13" font-weight="400" fill="#4c627d" text-anchor="middle">opens only on listed devices</text>
+<rect x="750" y="70" width="320" height="560" rx="34" fill="#22324a" filter="url(#s)"/><rect x="760" y="80" width="300" height="540" rx="25" fill="#0e1722"/><circle cx="910" cy="95" r="5" fill="#22324a"/>
+<text x="780" y="100" font-size="12" font-weight="400" fill="#a9bed3" text-anchor="start">02:16</text>
+<text x="1040" y="100" font-size="12" font-weight="400" fill="#a9bed3" text-anchor="end">private</text>
+<text x="770" y="134" font-size="20" font-weight="700" fill="#e4ecf5" text-anchor="start">Architect Review</text>
+<text x="770" y="156" font-size="13" font-weight="400" fill="#92dcfd" text-anchor="start">Pending (1)</text>
+<text x="770" y="180" font-size="13" font-weight="400" fill="#a9bed3" text-anchor="start">Decisions close reviews only.</text>
+<text x="770" y="198" font-size="13" font-weight="400" fill="#a9bed3" text-anchor="start">No repair or command runs.</text>
+<rect x="768" y="216" width="284" height="250" rx="12" fill="#142232" stroke="#364b60"/>
+<text x="784" y="242" font-size="12" font-weight="400" fill="#a9bed3" text-anchor="start">P3 · example-042</text>
+<text x="784" y="266" font-size="15" font-weight="700" fill="#e4ecf5" text-anchor="start">Backup box left the network</text>
+<text x="784" y="296" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">Task Status: failed</text>
+<text x="784" y="314" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">Verdict: needs human</text>
+<text x="784" y="332" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">Reason: the backup box did not</text>
+<text x="784" y="350" font-size="13" font-weight="400" fill="#e4ecf5" text-anchor="start">answer the status check.</text>
+<rect x="784" y="396" width="80" height="36" rx="8" fill="#75e1bd" stroke="#75e1bd"/>
+<text x="824.0" y="419" font-size="13" font-weight="600" fill="#092438" text-anchor="middle">Approve</text>
+<rect x="870" y="396" width="80" height="36" rx="8" fill="#ffb8ac" stroke="#ffb8ac"/>
+<text x="910.0" y="419" font-size="13" font-weight="600" fill="#092438" text-anchor="middle">Deny</text>
+<rect x="956" y="396" width="80" height="36" rx="8" fill="#aae1ff" stroke="#aae1ff"/>
+<text x="996.0" y="419" font-size="13" font-weight="600" fill="#092438" text-anchor="middle">Dismiss</text>
+<g fill="none" stroke="#4a678c" stroke-width="2.6"><path d="M356 350 H380" marker-end="url(#flow)"/><path d="M716 350 H740" marker-end="url(#flow)"/></g>
+</svg>

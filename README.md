@@ -30,7 +30,7 @@ Suppose a laptop drops off the network at night. You get one message, not one ev
 
 ![From an alert to a decision: agent, not relevant, or later](docs/diagrams/alert-to-decision.svg)
 
-The phone offers three choices. **Agent** asks a local model to look into it, **not relevant** closes it, and **later** keeps it waiting. The model may look but not repair, and anything it is unsure about comes back to a person. [How alerts work](docs/ntfy-alerts.md) · [How decisions are made](docs/command-bridge.md)
+The phone offers three choices. **Agent** asks a local model to look into it, **not relevant** closes it, and **later** keeps it waiting. The model may look but not repair, and anything it is unsure about comes back to a person. [See the phone screens](docs/ntfy-alerts.md#what-an-approval-looks-like) · [How alerts work](docs/ntfy-alerts.md) · [How decisions are made](docs/command-bridge.md)
 
 ## Ask it a question
 

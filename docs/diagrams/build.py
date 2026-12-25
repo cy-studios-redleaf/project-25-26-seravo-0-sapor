@@ -195,7 +195,7 @@ def draw(spec):
             tw = max(len(t) for t in rows) * 7.0 + 16
             labels.append(f'<rect x="{mx - tw / 2:.0f}" y="{my - 9 * len(rows) - 2:.0f}" width="{tw:.0f}" height="{18 * len(rows) + 4}" rx="{11 if len(rows) == 1 else 7}" fill="#fff" stroke="{LINKS[kind][0]}" stroke-width="1.2"/>'
                           + "".join(f'<text x="{mx:.0f}" y="{my - 9 * len(rows) + 13.5 + 18 * i:.1f}" font-size="13" fill="#22324a" text-anchor="middle">{escape(t)}</text>' for i, t in enumerate(rows)))
-    show_key = len(kinds) > 1 or kinds[0] not in ("flow",)
+    show_key = bool(set(kinds) - {"flow"})
     height = spec["h"] + (46 if show_key else 0)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" '
            f'font-family="Segoe UI, Helvetica, Arial, sans-serif"><title>{escape(spec["title"])}</title><defs>'
@@ -333,8 +333,83 @@ DIAGRAMS = {
         lines=[("a", "b", "", "wired"), ("d", "c", "", "wifi")]),
 }
 
+
+
+def phone_approvals():
+    """Three phone screens, drawn from the private system's real wording with invented details."""
+    card, pale, soft, sky = "#142232", "#e4ecf5", "#a9bed3", "#92dcfd"
+    out = []
+
+    def say(x, y, text, size=13, fill=pale, weight=400, anchor="start"):
+        out.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="{anchor}">{escape(text)}</text>')
+
+    def lines(x, y, rows, step=18, **style):
+        for i, row in enumerate(rows):
+            say(x, y + i * step, row, **style)
+
+    def box(x, y, w, h, fill=card, rx=12, stroke="#364b60"):
+        out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}"/>')
+
+    def button(x, y, w, text, fill="#aae1ff"):
+        box(x, y, w, 36, fill, 8, fill)
+        say(x + w / 2, y + 23, text, 13, "#092438", 600, "middle")
+
+    def phone(x, caption, sub):
+        say(x + 160, 34, caption, 17, "#14233a", 700, "middle")
+        say(x + 160, 54, sub, 13, "#4c627d", 400, "middle")
+        out.append(f'<rect x="{x}" y="70" width="320" height="560" rx="34" fill="{INK}" filter="url(#s)"/>'
+                   f'<rect x="{x + 10}" y="80" width="300" height="540" rx="25" fill="#0e1722"/>'
+                   f'<circle cx="{x + 160}" cy="95" r="5" fill="{INK}"/>')
+        say(x + 30, 100, "02:16", 12, soft)
+        say(x + 290, 100, "ntfy" if x < 700 else "private", 12, soft, 400, "end")
+
+    phone(30, "1. The question arrives", "one message for each problem")
+    box(48, 118, 284, 412)
+    lines(64, 146, ["🗳️ REVIEW ONLY", "Backup box left the network"], 20, size=15, weight=700)
+    lines(64, 192, ["No device action by this reply.", "Client: backup box | IP: x.x.x.x"], fill=soft)
+    lines(64, 242, ["What this is"], fill=sky, weight=700)
+    lines(64, 260, ["A known device left the network."])
+    lines(64, 288, ["Why you're asked"], fill=sky, weight=700)
+    lines(64, 306, ["Disconnects of watched devices are", "flagged when unusual."])
+    lines(64, 352, ["If vetted wrongly"], fill=sky, weight=700)
+    lines(64, 370, ["A failing or unplugged device could", "stay hidden."])
+    lines(64, 416, ["Buttons work once, for 24 hours."], fill=soft)
+    out.append('<path d="M64 434 H316" stroke="#364b60"/>')
+    for i, text in enumerate(("Agent review", "Human later", "Not relevant")):
+        say(64 + 126 * i, 462, text, 12.5, sky, 700, ("start", "middle", "end")[i])
+    lines(64, 490, ["looks only", ], size=11, fill=soft)
+    say(190, 490, "stays open", 11, soft, 400, "middle")
+    say(316, 490, "closes it", 11, soft, 400, "end")
+
+    phone(390, "2. You get a receipt", "after one press")
+    box(408, 118, 284, 196)
+    lines(424, 146, ["🗳️ RECEIPT"], size=15, weight=700)
+    lines(424, 172, ["AGENT: Backup box left the network"], weight=700)
+    lines(424, 198, ["Client: backup box | IP: x.x.x.x"], fill=soft)
+    lines(424, 226, ["• This item is now pending review", "• The review queue updates within", "   about 2 minutes", "• No device action was taken by", "   this reply"])
+    box(408, 336, 284, 116, "#1b2b3d")
+    lines(424, 364, ["What happens next"], fill=sky, weight=700)
+    lines(424, 386, ["Seravo-0/2 reads the alert and a", "fresh status check. If it is not sure,", "the question comes back to you."])
+
+    phone(750, "3. Or decide on a bigger page", "opens only on listed devices")
+    say(770, 134, "Architect Review", 20, pale, 700)
+    say(770, 156, "Pending (1)", 13, sky)
+    lines(770, 180, ["Decisions close reviews only.", "No repair or command runs."], fill=soft)
+    box(768, 216, 284, 250)
+    lines(784, 242, ["P3 · example-042"], size=12, fill=soft)
+    lines(784, 266, ["Backup box left the network"], size=15, weight=700)
+    lines(784, 296, ["Task Status: failed", "Verdict: needs human", "Reason: the backup box did not", "answer the status check."])
+    for i, (text, fill) in enumerate((("Approve", "#75e1bd"), ("Deny", "#ffb8ac"), ("Dismiss", "#aae1ff"))):
+        button(784 + 86 * i, 396, 80, text, fill)
+
+    out.append('<g fill="none" stroke="#4a678c" stroke-width="2.6"><path d="M356 350 H380" marker-end="url(#flow)"/><path d="M716 350 H740" marker-end="url(#flow)"/></g>')
+    empty = draw(dict(title="What an approval looks like on the phone", w=1100, h=660, nodes={}, lines=[]))
+    return empty.replace("</svg>", "\n".join(out) + "\n</svg>")
+
+
 if __name__ == "__main__":
     here = Path(__file__).resolve().parent
     for name, spec in DIAGRAMS.items():
         (here / f"{name}.svg").write_text(draw(spec), encoding="utf-8")
-    print(f"{len(DIAGRAMS)} diagrams written")
+    (here / "phone-approvals.svg").write_text(phone_approvals(), encoding="utf-8")
+    print(f"{len(DIAGRAMS) + 1} diagrams written")

@@ -17,6 +17,7 @@ Each picture lives on the page that explains it, so nothing is shown twice. This
 | The path of a message | [Alerts](ntfy-alerts.md#the-path-of-a-message) |
 | Phone commands and the review page | [Command bridge](command-bridge.md) |
 | Small repairs, then a person | [Monitoring and protection](monitoring-and-protection.md#self-healing-and-optimisation) |
+| What an approval looks like on the phone | [Alerts](ntfy-alerts.md#what-an-approval-looks-like) |
 | Which model answers | [AI team](ai-team.md) |
 | Several small models sharing the work | [AI swarm](ai-swarm.md) |
 | From a saved chat to an answer | [Workflow](workflow.md) |
