@@ -28,8 +28,9 @@ No verified controller connector was found. Do not infer a product, API or opera
 ## Asking for live data
 
 - **What.** Ask out loud, "Who is using the internet right now?", and get an answer checked at that moment instead of one from the notes.
-- **How.** The voice assistant would pass the request to Seravo-0, which checks it against a fixed list of read-only questions, collects the data and hands it back to be spoken. The assistant never contacts the machines with commands of its own, and a request outside the list is refused.
-- **Today.** The assistant can already read live fleet and network summaries for a fixed set of questions. The vetted request through Seravo-0 is not built.
+- **How.** Jenny would pass the request to Seravo-0, which checks it against a fixed list of read-only questions, collects the data and hands it back to be spoken. She never contacts the machines with commands of its own, and a request outside the list is refused.
+- **Confirming first.** Jenny repeats the request and says how long it should take before the answer arrives. This part is running today.
+- **Today.** [Jenny](jenny.md) can already read live fleet and network summaries for a fixed set of questions. The vetted request through Seravo-0 is not built.
 
 | Question | What a test showed on 25 December 2026 |
 |---|---|
@@ -37,6 +38,20 @@ No verified controller connector was found. Do not infer a product, API or opera
 | Which machine is busiest? | Available from the network controller: current traffic and the total since each device connected. The total includes traffic inside the house. |
 | Which program is it? | Possible on the project's own Linux computers. Not possible this way for phones, TVs or gadgets. |
 | Which app or website? | Not tested. It depends on what the router can recognise, and it raises a privacy question for everyone in the house. |
+
+**The list to work through.** Each line names measurements that the equipment reports today:
+
+| About | Measurements |
+|---|---|
+| How a device is connected | Cable or Wi-Fi, which access point or switch port, network name, channel, network segment, how long it has been connected |
+| Wi-Fi quality | Signal strength, noise, link speed each way, power saving |
+| Speed and use | Current download and upload, totals since it connected |
+| Delay | Response time to the device, to the router and to the internet |
+| The satellite link | Speed, delay, lost packets, obstructions, faults, power use |
+| The project's own computers | Load, temperature, memory, disk space, services, busiest programs |
+| Reliability | Drops, last seen, restarts, repeated alerts |
+
+Link speed is what the connection could carry, not what is being used, so Jenny should say which one she means.
 
 - **Before it is built.** Decide who may ask about whose device, and how long answers are kept. The default would be totals by machine, with app detail only for the project's own computers.
 

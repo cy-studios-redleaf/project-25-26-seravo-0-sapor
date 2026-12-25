@@ -9,7 +9,7 @@ The order of work is on the [title page](../README.md#what-is-real-and-what-is-n
 Work follows this order.
 
 ## Finished in December 2026 (private deployment)
-- **Spoken questions** answered from reviewed fleet knowledge.
+- **Spoken questions** to [Jenny](jenny.md), answered from reviewed fleet knowledge.
 - **Automatic conversion** of saved chats and notes into searchable local knowledge.
 - **Quieter review queue**, with repeats grouped, and a repaired review page.
 - **Cable-first Wi-Fi rule** on two wired machines (real cable pull still to be tested).
@@ -21,7 +21,8 @@ Details and limits: [current status](current-status.md).
 - **Sharing the two local models:** [Seravo-0/2](seravo-0.md#seravo-02-a-second-pair-of-hands) already takes the long reading. Next, a spoken question should go ahead of long background jobs.
 - **Clearer notification wording** and one daily summary.
 - **Golden master laptop fleet:** reconditioned Dell laptops stamped from one image and one idempotent install script.
-- **Voice assistant with Home Assistant:** questions first, then a short list of approved actions.
+- **[Jenny](jenny.md) answering to "Jenny" or "Seravo":** needs a trained listening model for each name.
+- **Jenny with Home Assistant:** questions first, then a short list of approved actions.
 - **Remote desktop access** to clients, with a LAN-first, mesh-fallback path.
 - **IoT onboarding:** fixing join problems on one segment.
 

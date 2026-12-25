@@ -68,7 +68,7 @@ The reviewed inventory holds about 40 records. Roughly a third are compute, mobi
 
 | Function | Hardware class | What it does | Status |
 |---|---|---|---|
-| **Mobile approvers** (phone and tablet) | Android phone and Samsung Galaxy tablet | Approve or deny AI actions, approve new mesh routes, and wake or reboot a client in the field. | **Active**: both online when checked. Decisions from the phone are confirmed; the tablet is not yet tested |
+| **Mobile approvers** (phone and tablet) | Samsung Galaxy Fold phone and Galaxy tablet | Approve or deny AI actions, approve new mesh routes, and wake or reboot a client in the field. | **Active**: both online when checked. Decisions from the phone are confirmed; the tablet is not yet tested |
 | **Tablet dashboard** | Samsung Galaxy tablet | Secondary approver, also used as a status dashboard display. | **Active**, intermittent |
 | **Limited watch client** | Smartwatch | Wrist-worn, glanceable network state and read-only status. | **Active in policy**, light use |
 | **Mobile quarantine buffer** | Retired Samsung Galaxy phone | A scanning and landing drive. Files arrive, get virus-scanned, and pass on to the orchestrator for review. | **Planned** |

@@ -11,6 +11,7 @@ Several assistants and models contributed. Each has a written scope, and none ma
 | 3 | **Aider with a local Qwen2.5-Coder model** | Makes small, bounded code repairs that Seravo-0 requests. | No cloud dependency, no fleet-wide authority, no credential access. A repair is not accepted until checks and the diff are reviewed. |
 
 ## Other assistants and models used
+- **[Jenny](jenny.md)** is the voice you speak to. She uses Seravo-0/2 and live checks, and has no authority of her own.
 - **Claude Code**, **Codex** and **Continue** work inside the editor. Claude Code also set up the automatic archive of every prompt and reply. Code written by the other assistants is to be reviewed by Claude as usage limits allow.
 - **Local models** run on two machines. The orchestrator has three sizes of Qwen2.5-Coder, a Llama 3 model, and the custom Seravo-0 model. The Windows hub has Seravo-0/2. Both Seravo models are told to stay within network management and not to invent commands.
 - **LiteLLM** acts as a router between tools and models, and **Open WebUI** gives a chat front end to the local models.

@@ -34,11 +34,11 @@ The phone offers three choices. **Agent** asks a local model to look into it, **
 
 ## Ask it a question
 
-Say the wake word and ask. The answer comes from reviewed notes about the fleet, and it is worked out on machines in the house.
+Say the wake phrase and ask **Jenny**. She repeats your question, tells you how long the answer will take, then speaks it. It is all worked out on machines in the house, from live checks and reviewed notes.
 
 ![A spoken question, with a backup model](docs/diagrams/spoken-question.svg)
 
-It can still be wrong, and the backup model knows nothing about the fleet. [Why there are two models](docs/seravo-0.md#seravo-02-a-second-pair-of-hands)
+[Meet Jenny](docs/jenny.md). She can still be wrong, and the backup model knows nothing about the fleet. [Why there are two models](docs/seravo-0.md#seravo-02-a-second-pair-of-hands)
 
 ## See it live
 
@@ -93,7 +93,7 @@ It belongs to the network, and to a novel that has been growing beside it for 20
 | Understand the design | [Architecture](docs/architecture.md), [Seravo-0 and its limits](docs/seravo-0.md), [network roles](docs/network-roles.md), [machines](docs/fleet-clients.md), [principles](docs/principles.md) |
 | Follow the mechanics | [Checking machines](docs/polling.md), [alerts](docs/ntfy-alerts.md), [sample messages](docs/report-examples.md), [phone commands](docs/command-bridge.md), [network controller](docs/controller-integration.md), [program logic](docs/program-logic.md) |
 | Look after it | [Monitoring and protection](docs/monitoring-and-protection.md), [mesh and updates](docs/mesh-and-updates.md), [adding a machine](docs/safe-client-enrollment.md), [software used](docs/stack.md) |
-| See how it is made | [The AI team](docs/ai-team.md), [the AI swarm](docs/ai-swarm.md), [workflow](docs/workflow.md), [all the diagrams](docs/illustrations.md), [glossary](docs/glossary.md) |
+| See how it is made | [The AI team](docs/ai-team.md), [the AI swarm](docs/ai-swarm.md), [Jenny](docs/jenny.md), [workflow](docs/workflow.md), [all the diagrams](docs/illustrations.md), [glossary](docs/glossary.md) |
 | Imagine what comes next | [Future integrations](docs/future-integrations.md), [the novel](docs/novel-and-seravo.md) |
 | Help, or check the rules | [Contributing](CONTRIBUTING.md), [what is public and what is withheld](docs/about-this-repository.md), [private and public notes](docs/private-public-docs.md) |
 

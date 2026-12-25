@@ -37,3 +37,7 @@ docs/                one page per topic; diagrams/ holds the pictures and the sc
 starter-kit/         the part you can run
 archive/             empty folders: real session notes are never tracked
 ```
+
+## Logos in the pictures
+
+Logos show which system or maker's equipment is in use. They belong to their owners, who have not endorsed this project. The drawings are simplified, and the logo shapes come from [Simple Icons](https://simpleicons.org).

@@ -5,9 +5,11 @@ Run from any folder: python3 docs/diagrams/build.py
 Input: the DIAGRAMS table below. Output: one .svg per entry, beside this file.
 """
 from html import escape
+import json
 from math import atan2, degrees, hypot
 from pathlib import Path
 
+LOGOS = json.loads((Path(__file__).resolve().parent / "logos.json").read_text())   # shapes from Simple Icons (CC0)
 INK, BODY, FACE, SCREEN, GLOW, WARM = "#22324a", "#c9d5e4", "#eef3f9", "#17324f", "#58d6c0", "#f2a541"
 
 
@@ -27,9 +29,61 @@ def dot(x, y, fill=GLOW, rad=2.2):
     return f'<circle cx="{x}" cy="{y}" r="{rad}" fill="{fill}"/>'
 
 
-def laptop(screen, dx=0, dy=0):
-    return (f'<g transform="translate({dx},{dy})">' + r(-36, -34, 72, 48, BODY, 5) + r(-31, -29, 62, 38, SCREEN, 2)
-            + p("M-46 24 L-38 14 L38 14 L46 24 Z", BODY) + r(-46, 24, 92, 6, FACE, 3) + p("M-9 18.5 H9") + screen + "</g>")
+def logo(name, x, y, size, fill):
+    """A maker's or system's mark, centred on x, y."""
+    return f'<path d="{LOGOS[name]}" fill="{fill}" transform="translate({x - size / 2},{y - size / 2}) scale({size / 24})"/>'
+
+
+def small(x, y, text, size=6.5, fill="#dfe7f0", weight=700):
+    return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="middle" letter-spacing=".3">{text}</text>'
+
+
+SHELL, DECK, EDGE = "#3a4049", "#5a626d", "#14181f"
+
+
+def laptop(screen, dx=0, dy=0, maker="dell", wall="#17324f"):
+    """A business laptop: thin bezel, webcam, maker's badge on the chin, keyboard deck."""
+    return (f'<g transform="translate({dx},{dy})"><rect x="-38" y="-38" width="76" height="54" rx="4" fill="{SHELL}" stroke="{EDGE}" stroke-width="1.6"/>'
+            f'<rect x="-35" y="-34" width="70" height="43" rx="1.5" fill="{wall}"/><circle cx="0" cy="-36" r=".9" fill="#9fb3c8"/>' + screen
+            + (logo(maker, 0, 12.6, 5.4, "#cfd6de") if maker else "")
+            + f'<path d="M-38 16 H38 L49 27 H-49 Z" fill="{DECK}" stroke="{EDGE}" stroke-width="1.6" stroke-linejoin="round"/>'
+            f'<path d="M-31 18.5 H31 L34 22 H-34 Z" fill="{EDGE}" opacity=".75"/><path d="M-9 23.6 H9 L10 26 H-10 Z" fill="#747d89"/>'
+            f'<path d="M-49 27 H49 Q48 31.5 43 31.5 H-43 Q-48 31.5 -49 27 Z" fill="{SHELL}" stroke="{EDGE}" stroke-width="1.6"/></g>')
+
+
+def desktop(name, fill, size=19):
+    """The running system's logo on a desktop with a dock."""
+    return logo(name, 0, -15, size, fill) + '<rect x="-15" y="2.5" width="30" height="4" rx="2" fill="#ffffff" opacity=".28"/>' + "".join(dot(x, 4.5, k, 1.2) for x, k in ((-10, "#58d6c0"), (-5, "#f2a541"), (0, "#7cc4ff"), (5, "#e5675f"), (10, "#dfe7f0")))
+
+
+def metal(x, y, w, h):
+    """The dark case that Omada wired gear shares."""
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="#2b3038" stroke="{EDGE}" stroke-width="1.6"/>'
+            f'<path d="M{x + 3} {y + 1.8} H{x + w - 3}" stroke="#6b7480" stroke-width="1"/>')
+
+
+def jacks(x, y, n, step=8.4):
+    """Ethernet sockets with a link light above each."""
+    return "".join(f'<path d="M{x + i * step} {y} h6.6 v6.4 h-1.5 v1.5 h-3.6 v-1.5 h-1.5 Z" fill="#0c0f14" stroke="#9aa5b1" stroke-width=".9"/>'
+                   + dot(x + i * step + 3.3, y - 2.6, GLOW if i % 3 != 2 else "#59626e", 1.1) for i in range(n))
+
+
+def fold(x=0, y=0, k=1.0):
+    """A Galaxy Z Fold7, open: wide, thin, square corners, crease, camera hole on the right."""
+    return (f'<g transform="translate({x},{y}) scale({k})"><path d="M-36 -36 L0 -33 L36 -36 Q38.5 -36 38.5 -33 V33 Q38.5 36 36 36 L0 33 L-36 36 Q-38.5 36 -38.5 33 V-33 Q-38.5 -36 -36 -36 Z" fill="{EDGE}" stroke="#5c6673" stroke-width="1.4"/>'
+            '<path d="M-36 -33.6 L0 -30.8 V30.8 L-36 33.6 Z" fill="#eef3f9"/><path d="M0 -30.8 L36 -33.6 V33.6 L0 30.8 Z" fill="#dfe8f2"/>'
+            '<path d="M0 -30.8 V30.8" stroke="#b9c6d5" stroke-width="1.6"/><circle cx="25" cy="-26.5" r="1.7" fill="#14181f"/>'
+            + BELL(-18, -11, 1) + '<path d="M-29 8 H-8 M-29 14 H-13" stroke="#8aa0ba" stroke-width="2.4" stroke-linecap="round"/>'
+            + "".join(f'<rect x="6" y="{yy}" width="25" height="8" rx="4" fill="{f}"/>' for yy, f in ((-14, "#58d6c0"), (-2, "#c9d5e4"), (10, "#c9d5e4")))
+            + logo("android", -18, 25, 9, "#3ddc84") + "</g>")
+
+
+def tablet(x=0, y=0, k=1.0):
+    """A Galaxy Tab S9 Ultra: very wide, thin bezel, small camera notch."""
+    return (f'<g transform="translate({x},{y}) scale({k})"><rect x="-46" y="-29" width="92" height="58" rx="4" fill="{EDGE}" stroke="#5c6673" stroke-width="1.4"/>'
+            '<rect x="-43" y="-26" width="86" height="52" rx="2" fill="#17324f"/><path d="M-6 -26 H6 L4.5 -23.6 H-4.5 Z" fill="#14181f"/>'
+            '<rect x="-37" y="-18" width="34" height="9" rx="2" fill="#2c5277"/><rect x="-37" y="-5" width="34" height="9" rx="2" fill="#2c5277"/>'
+            + logo("android", 22, -8, 15, "#3ddc84") + "</g>")
 
 
 def wifi(x, y, s=1.0, col=INK):
@@ -40,26 +94,35 @@ def ports(x, y, n, step=11):
     return "".join(r(x + i * step, y, 8, 8, SCREEN, 1) + dot(x + i * step + 4, y - 4, GLOW, 1.6) for i in range(n))
 
 
-PROMPT = p("M-20 -18 L-12 -11 L-20 -4 M-7 -3 H7", stroke=GLOW, sw=3)
-MODEL = "".join(p(d, stroke=GLOW, sw=1.8) for d in ("M-18 -20 L0 -10 L18 -20", "M-18 0 L0 -10 L18 0", "M-18 -20 V0", "M18 -20 V0")) \
-    + "".join(dot(x, y, GLOW, 3.6) for x, y in ((-18, -20), (18, -20), (0, -10), (-18, 0), (18, 0)))
-PANES = "".join(f'<rect x="{x}" y="{y}" width="12" height="10" fill="#7cc4ff"/>' for x in (-14, 1) for y in (-22, -9))
+MODEL = "".join(p(d, stroke=GLOW, sw=1.4) for d in ("M9 -25 L19 -15 L29 -25", "M9 -5 L19 -15 L29 -5", "M9 -25 V-5", "M29 -25 V-5")) \
+    + "".join(dot(x, y, GLOW, 2.6) for x, y in ((9, -25), (29, -25), (19, -15), (9, -5), (29, -5)))
+POP = desktop("popos", "#48b9c7")
+TUX = desktop("linux", "#f4f7fb")
+WIN = desktop("windows11", "#4cc2ff")
+BRAIN = logo("popos", -15, -15, 19, "#48b9c7") + MODEL
 BELL = lambda x, y, s=1: f'<g transform="translate({x},{y}) scale({s})">' + p("M-9 6 C-6 2 -7 -9 0 -10 C7 -9 6 2 9 6 Z", WARM) + p("M-3 9 Q0 13 3 9") + "</g>"
 TICK = lambda x, y: p(f"M{x-6} {y} L{x-1} {y+5} L{x+8} {y-6}", stroke=GLOW, sw=3.4)
 
+CAR = ('<path d="M-49 14 Q-50 2 -40 -1 L-27 -4 Q-15 -19 2 -19 Q17 -19 27 -5 Q44 -3 48 4 Q50 9 48 15 Q47 17 44 17 H-45 Q-48 17 -49 14 Z" fill="#d6453d" stroke="#14181f" stroke-width="1.8" stroke-linejoin="round"/>'
+       '<path d="M-21 -4 Q-12 -15 -1 -15.4 V-4 Z M3 -15.4 Q14 -15 22 -4 H3 Z" fill="#bfe0f7" stroke="#14181f" stroke-width="1.3" stroke-linejoin="round"/>'
+       '<path d="M1 -3 V15 M-43 5 H44" stroke="#9c2c26" stroke-width="1.1"/><path d="M5 0 H11 M-19 0 H-13" stroke="#14181f" stroke-width="1.8" stroke-linecap="round"/>'
+       '<path d="M42 -1.5 Q47 0 47.5 4 H42 Z" fill="#fff3c4" stroke="#14181f" stroke-width="1"/><path d="M-48.6 4 H-43 V9 H-49 Z" fill="#ff8a7a" stroke="#14181f" stroke-width="1"/>'
+       + "".join(f'<circle cx="{x}" cy="17" r="10.5" fill="#1d2229" stroke="#14181f"/><circle cx="{x}" cy="17" r="6" fill="#c3ccd6"/><circle cx="{x}" cy="17" r="1.8" fill="#1d2229"/>'
+                 + "".join(f'<path d="M{x} 17 l{a} {b}" stroke="#5c6673" stroke-width="1.3"/>' for a, b in ((0, -5.5), (5.2, -1.7), (3.2, 4.4), (-3.2, 4.4), (-5.2, -1.7))) for x in (-29, 29)))
+
 ICONS = {
-    "orchestrator": laptop(MODEL), "linux": laptop(PROMPT), "windows": laptop(PANES),
-    "laptops": laptop("", -9, -8) + laptop(PROMPT, 9, 6),
-    "phone": r(-19, -38, 38, 74, INK, 7) + r(-15, -31, 30, 56, FACE, 2) + BELL(0, -13, .9) + r(-11, 6, 22, 7, GLOW, 3) + r(-11, 15, 22, 7, BODY, 3) + dot(0, 30, BODY, 2.4),
-    "mobiles": r(-46, -32, 54, 66, INK, 6) + r(-41, -27, 44, 54, FACE, 2) + p("M-34 -16 H-4 M-34 -8 H-10", stroke="#8aa0ba") + r(-34, 4, 30, 9, GLOW, 3)
-    + r(14, -24, 32, 60, INK, 6) + r(18, -18, 24, 45, FACE, 2) + BELL(30, -4, .75) + r(21, 12, 18, 6, GLOW, 3),
-    "router": r(-46, -8, 92, 30, BODY, 5) + ports(-16, 6, 5) + dot(-36, 7, GLOW, 3) + dot(-27, 7, WARM, 3) + p("M-22 -8 V-20 H22 V-8 M0 -20 V-32") + c(0, -34, 4, GLOW),
-    "switch": r(-48, -14, 96, 32, BODY, 4) + ports(-40, 2, 7) + dot(42, 6, GLOW, 2.6),
-    "controller": r(-34, -16, 68, 36, FACE, 7) + p("M-22 -4 H4 M-22 4 H-4", stroke="#8aa0ba", sw=3) + c(20, 2, 7, BODY) + dot(20, 2, GLOW, 3) + p("M-20 20 V28 M20 20 V28"),
-    "ap": f'<ellipse cx="0" cy="12" rx="42" ry="14" fill="{BODY}" stroke="{INK}" stroke-width="2"/><ellipse cx="0" cy="8" rx="34" ry="9" fill="{FACE}" stroke="{INK}" stroke-width="2"/>' + dot(0, 8, GLOW, 3) + wifi(0, -10),
+    "orchestrator": laptop(BRAIN), "linux": laptop(POP), "windows": laptop(WIN, maker=None, wall="#0b3a6b"),
+    "anylinux": laptop(TUX, maker=None), "anylaptops": laptop("", -9, -8, None) + laptop(TUX, 9, 6, None),
+    "laptops": laptop("", -9, -8) + laptop(POP, 9, 6),
+    "phone": fold(),
+    "mobiles": tablet(-6, -8, .98) + fold(27, 12, .6),
+    "router": metal(-48, -4, 96, 25) + small(-31, 8, "omada") + logo("tplink", -31, 14.5, 6, "#4acbd6") + jacks(-12, 6, 6, 9) + dot(44, 1.5, GLOW, 1.3) + metal(-26, -30, 52, 20) + small(-9, -18, "omada") + jacks(7, -21, 2),
+    "switch": metal(-50, -14, 100, 28) + small(-34, -2, "omada") + logo("tplink", -34, 6, 6, "#4acbd6") + jacks(-19, -3, 6, 8.2) + "".join(f'<rect x="{x}" y="-3" width="7.5" height="7" rx="1" fill="#0c0f14" stroke="#c7a24a" stroke-width="1"/>' for x in (32, 41)) + p("M-40 14 V18 M40 14 V18", stroke=EDGE, sw=5),
+    "controller": metal(-36, -16, 72, 34) + small(-13, -1, "omada", 9) + logo("tplink", -13, 8.5, 8, "#4acbd6") + jacks(13, 1, 2, 9.5) + "".join(dot(x, -9.5, k, 1.3) for x, k in ((14, GLOW), (20, GLOW), (26, "#59626e"))) + p("M-26 18 V22 M26 18 V22", stroke=EDGE, sw=4),
+    "ap": '<ellipse cx="0" cy="15" rx="45" ry="15" fill="#c3ccd6" stroke="#7d8996" stroke-width="1.4"/><ellipse cx="0" cy="11" rx="45" ry="15" fill="#ffffff" stroke="#7d8996" stroke-width="1.4"/><ellipse cx="0" cy="9.5" rx="33" ry="9.5" fill="#f5f7fa" stroke="#dbe2ea" stroke-width="1.2"/>' + small(0, 12.5, "omada", 8.5, "#59626e") + dot(0, 19.8, "#35c46a", 1.7) + wifi(0, -12),
     "travel": p("M-24 0 V-34 M24 0 V-34", sw=4) + r(-34, -4, 68, 28, BODY, 6) + dot(-22, 10) + dot(-13, 10, WARM) + p("M2 10 H24", sw=3),
     "hotspot": r(-20, -26, 40, 56, BODY, 8) + r(-13, -18, 26, 18, SCREEN, 2) + "".join(p(f"M{-9+i*6} -3 V{-6-i*3}", stroke=GLOW, sw=3) for i in range(4)) + c(0, 15, 6),
-    "dish": p("M-26 -26 Q-22 16 26 14 Z", FACE) + p("M-4 -2 L14 -20") + c(15, -21, 4, WARM) + p("M2 14 L-8 32 H14 Z", BODY),
+    "dish": '<path d="M2 4 V26 M2 25 L-20 33 M2 25 L24 33 M2 25 L-6 34 M2 25 L10 34" stroke="#7d8996" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M2 4 V25" stroke="#e8edf3" stroke-width="2"/><path d="M-40 -10 L18 -34 L40 -8 L-18 18 Z" fill="#ffffff" stroke="#7d8996" stroke-width="1.6" stroke-linejoin="round"/><path d="M-40 -10 L-18 18 L-18 22 L-40 -6 Z" fill="#c3ccd6" stroke="#7d8996" stroke-width="1.2"/><path d="M-18 18 L40 -8 V-4 L-18 22 Z" fill="#aab5c1" stroke="#7d8996" stroke-width="1.2"/>',
     "mic": r(-13, -38, 26, 46, BODY, 13) + p("M-6 -27 H6 M-6 -19 H6 M-6 -11 H6") + p("M-22 -8 Q-22 18 0 18 Q22 18 22 -8 M0 18 V31 M-13 32 H13", sw=3),
     "drive": r(-30, -36, 60, 72, BODY, 6) + c(0, -8, 22, FACE) + c(0, -8, 6, BODY) + p("M20 24 L3 -5", sw=4) + dot(-20, 27),
     "books": r(-36, -28, 16, 58, "#7aa7d9", 2) + r(-20, -34, 16, 64, WARM, 2) + r(-4, -24, 14, 54, GLOW, 2) + p("M14 -22 L28 -26 L42 26 L28 30 Z", BODY) + p("M-48 31 H48", sw=3),
@@ -83,7 +146,7 @@ ICONS = {
     "gear": "".join(f'<rect x="-6" y="-36" width="12" height="16" rx="2" fill="{BODY}" stroke="{INK}" stroke-width="2" transform="rotate({a})"/>' for a in range(0, 360, 45)) + c(0, 0, 26, BODY) + c(0, 0, 10, FACE),
     "weather": p("M0 34 V-14", sw=4) + p("M-30 -22 L0 -14 L30 -22", sw=3) + c(-32, -22, 7, WARM) + c(32, -22, 7, WARM) + c(0, -20, 6, GLOW) + r(-12, 6, 24, 14, FACE, 2),
     "solar": p("M-34 14 L-22 -26 H38 L26 14 Z", SCREEN) + p("M-14 14 L-2 -26 M6 14 L18 -26 M-28 -6 H32", stroke="#7cc4ff") + p("M-4 14 V30 M-18 31 H12", sw=3),
-    "mower": p("M-38 14 C-38 -20 30 -24 38 14 Z", GLOW) + c(-20, 18, 12, BODY) + c(24, 20, 9, BODY) + p("M-10 -8 H12", sw=3),
+    "mower": CAR,
 }
 
 LINKS = {   # line style: (colour, words for the key)
@@ -236,6 +299,10 @@ DIAGRAMS = {
         nodes={"src": ("laptops", 100, 215, "Laptops, network|and jobs", ""), "orch": ("orchestrator", 310, 215, "Monitors", "on the orchestrator"), "srv": ("server", 530, 215, "Private|notification server", ""),
                "phone": ("phone", 770, 75, "Phone and tablet", "full message"), "hist": ("drive", 1000, 215, "History", "90 days, longer if major"), "mask": ("shield", 770, 345, "Masking and check", "names become roles"), "web": ("browser", 1000, 345, "Public page", "at most hourly")},
         lines=[("src", "orch", ""), ("orch", "srv", ""), ("srv", "phone", ""), ("srv", "hist", ""), ("srv", "mask", ""), ("mask", "web", "if clean")]),
+    "jenny-turn": dict(title="One question to Jenny", w=1160, h=620,
+        nodes={"you": ("person", 90, 110, "You", ""), "mic": ("linux", 330, 110, "Laptop with a microphone", "waits for the wake phrase"), "hub": ("windows", 620, 110, "Windows hub", "speech to text"), "say": ("mic", 900, 110, "Jenny speaks", "Piper voice"),
+               "live": ("controller", 330, 430, "Live check", "fixed list, looks only"), "gpu": ("gpu", 620, 430, "Seravo-0/2", "writes the answer"), "know": ("books", 900, 430, "Fleet notes", "reviewed pages")},
+        lines=[("you", "mic", "1. ask"), ("mic", "hub", "2. sound"), ("hub", "say", "3. confirm + time"), ("hub", "live", "4a. known question", "both vhv"), ("hub", "gpu", "4b. anything else", "both"), ("gpu", "know", "looks up", "both")]),
     "alert-to-decision": dict(title="From an alert to a decision", w=1100, h=520,
         nodes={"a": ("alert", 90, 110, "Alert", ""), "q": ("queue", 300, 110, "Review queue", "repeats join one item"), "p": ("phone", 530, 110, "Phone", "three buttons"),
                "ai": ("windows", 790, 110, "Local model checks", "looks only, repairs nothing"), "log": ("done", 1010, 110, "Settled", "logged for spot checks"),
@@ -270,7 +337,7 @@ DIAGRAMS = {
         nodes={"q": ("mic", 100, 95, "Spoken question", ""), "j": ("gear", 100, 290, "Scheduled reviews", ""), "h": ("gpu", 460, 95, "Seravo-0/2", "Windows hub, reads fast"), "o": ("orchestrator", 460, 290, "Seravo-0", "orchestrator, longer time limit"), "b": ("orchestrator", 860, 95, "Small backup model", "on the orchestrator")},
         lines=[("q", "h", ""), ("j", "h", ""), ("j", "o", ""), ("h", "b", "if the hub model is down", "dash")]),
     "swarm": dict(title="Several machines, several models, one person deciding", w=1100, h=640,
-        nodes={"j": ("queue", 100, 285, "Your questions", "short and long"), "s": ("gear", 360, 285, "swarm.py", "who finishes first?"), "g": ("gpu", 660, 85, "Graphics card machine", "long reading"), "o": ("orchestrator", 660, 285, "Everyday machine", "short jobs, or backup"), "x": ("laptops", 660, 485, "More machines", "possible: any with a model"), "p": ("person", 980, 285, "You", "decide what to do")},
+        nodes={"j": ("queue", 100, 285, "Your questions", "short and long"), "s": ("gear", 360, 285, "swarm.py", "who finishes first?"), "g": ("gpu", 660, 85, "Graphics card machine", "long reading"), "o": ("anylinux", 660, 285, "Everyday machine", "short jobs, or backup"), "x": ("anylaptops", 660, 485, "More machines", "possible: any with a model"), "p": ("person", 980, 285, "You", "decide what to do")},
         lines=[("s", "x", "next free job", "dash"), ("x", "p", "", "dash"), ("j", "s", ""), ("s", "g", "long text"), ("s", "o", "short text"), ("g", "o", "one checks another", "dash both"), ("g", "p", "answer"), ("o", "p", "or a doubt")]),
     "command-path": dict(title="A text command from the phone", w=960, h=420,
         nodes={"p": ("phone", 90, 180, "Phone", "short text command"), "s": ("server", 320, 180, "Private|notification server", ""), "b": ("orchestrator", 570, 180, "Command bridge", "checks target, asks again"), "n": ("router", 850, 85, "Network actions", "through the controller"), "l": ("laptops", 850, 285, "Computer actions", "over the mesh")},
@@ -282,7 +349,7 @@ DIAGRAMS = {
         nodes={"c": ("linux", 100, 95, "Monitor or client", "writes the message"), "s": ("server", 430, 95, "ntfy server", ""), "p": ("mobiles", 780, 95, "Phone and tablet", ""), "d": ("drive", 260, 285, "Local queue", "kept if sending fails")},
         lines=[("c", "s", "send"), ("s", "p", ""), ("c", "d", "failed", "vh"), ("d", "s", "retry", "hv")]),
     "starter-kit": dict(title="How the starter kit fits together", w=1100, h=440,
-        nodes={"c": ("laptops", 100, 95, "Your machines", "any can also run a model"), "h": ("orchestrator", 400, 95, "Hub", "fleet_poll.py"), "n": ("server", 700, 95, "ntfy", "optional"), "p": ("phone", 980, 95, "Your phone", ""), "w": ("minipc", 250, 315, "Sleeping machine", "marked for wake"), "d": ("done", 550, 315, "Daily report", "daily_status.py")},
+        nodes={"c": ("anylaptops", 100, 95, "Your machines", "any can also run a model"), "h": ("anylinux", 400, 95, "Hub", "fleet_poll.py"), "n": ("server", 700, 95, "ntfy", "optional"), "p": ("phone", 980, 95, "Your phone", ""), "w": ("minipc", 250, 315, "Sleeping machine", "marked for wake"), "d": ("done", 550, 315, "Daily report", "daily_status.py")},
         lines=[("c", "h", "", "both"), ("h", "n", "on change"), ("n", "p", ""), ("h", "w", "only with --apply", "dash vhv"), ("h", "d", "", "vhv"), ("d", "n", "", "hv")]),
     "future": dict(title="Planned additions around the home", w=1100, h=640,
         nodes={"w": ("weather", 100, 95, "Weather station", "planned"), "l": ("camera", 100, 285, "LiDAR and cameras", "planned, local only"), "s": ("solar", 100, 475, "Solar and utilities", "planned"),
@@ -316,7 +383,7 @@ DIAGRAMS = {
         nodes={"n": ("linux", 90, 95, "New machine", ""), "k": ("shield", 320, 95, "Check its host key", "by a separate route"), "c": ("drive", 550, 95, "Copy reviewed code", "no keys or identities"), "t": ("gear", 780, 95, "Test its role", "fix or undo if it fails"), "a": ("laptops", 1000, 95, "Joins the fleet", "")},
         lines=[("n", "k", ""), ("k", "c", ""), ("c", "t", ""), ("t", "a", "")]),
     "roadmap": dict(title="The order of work", w=1000, h=200,
-        nodes={"a": ("shield", 150, 80, "1. A safe core", "systems, clients, security"), "b": ("home", 500, 80, "2. Services people use", "voice, Home Assistant, reports"), "c": ("mower", 850, 80, "3. Future goals", "spoken commands, automation")},
+        nodes={"a": ("shield", 150, 80, "1. A safe core", "systems, clients, security"), "b": ("home", 500, 80, "2. Services people use", "voice, Home Assistant, reports"), "c": ("mic", 850, 80, "3. Future goals", "spoken commands, automation")},
         lines=[("a", "b", ""), ("b", "c", "")]),
     "novel": dict(title="Where the novel fits", w=1000, h=230,
         groups=[(20, 20, 420, 190, "Security mesh", BLUE), (560, 20, 420, 190, "Writing workspace (planned)", SAND)],
@@ -324,7 +391,7 @@ DIAGRAMS = {
         lines=[("c", "b", "steps in if needed", "dash"), ("c", "n", "")]),
     "ai-routes": dict(title="Four ways to give your workbook to an AI assistant", w=1100, h=690,
         nodes={"w": ("sheet", 95, 300, "Your workbook", "private"), "b": ("shield", 310, 300, "Brief", "addresses left out,|you read it first"),
-               "c": ("browser", 590, 85, "Web chat", "copy and paste"), "v": ("editor", 590, 245, "VS Code", "opens in its chat"), "t": ("linux", 590, 405, "Terminal assistant", "piped in"), "o": ("gpu", 590, 565, "Your own model", "stays at home"),
+               "c": ("browser", 590, 85, "Web chat", "copy and paste"), "v": ("editor", 590, 245, "VS Code", "opens in its chat"), "t": ("anylinux", 590, 405, "Terminal assistant", "piped in"), "o": ("gpu", 590, 565, "Your own model", "stays at home"),
                "s": ("keys", 860, 85, "Ctrl+S", "with Tampermonkey"), "f": ("drive", 1010, 300, "Your archive", "one small file per chat")},
         lines=[("w", "b", ""), ("b", "c", "", "m=450"), ("b", "v", "", "m=450"), ("b", "t", "", "m=450"), ("b", "o", "", "m=450"), ("c", "s", ""), ("s", "f", "", "hv")]),
     "cable-first": dict(title="Wi-Fi only when the cable fails", w=1000, h=250,
@@ -357,9 +424,9 @@ def phone_approvals():
     def phone(x, caption, sub):
         say(x + 160, 34, caption, 17, "#14233a", 700, "middle")
         say(x + 160, 54, sub, 13, "#4c627d", 400, "middle")
-        out.append(f'<rect x="{x}" y="70" width="320" height="560" rx="34" fill="{INK}" filter="url(#s)"/>'
-                   f'<rect x="{x + 10}" y="80" width="300" height="540" rx="25" fill="#0e1722"/>'
-                   f'<circle cx="{x + 160}" cy="95" r="5" fill="{INK}"/>')
+        out.append(f'<rect x="{x}" y="70" width="320" height="560" rx="18" fill="#14181f" stroke="#5c6673" stroke-width="1.5" filter="url(#s)"/>'
+                   f'<rect x="{x + 10}" y="80" width="300" height="540" rx="11" fill="#0e1722"/>'
+                   f'<circle cx="{x + 160}" cy="95" r="5" fill="#000"/>')
         say(x + 30, 100, "02:16", 12, soft)
         say(x + 290, 100, "ntfy" if x < 700 else "private", 12, soft, 400, "end")
 
